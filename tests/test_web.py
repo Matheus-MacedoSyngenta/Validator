@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 import pytest
 import respx
+import yaml
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
@@ -36,6 +37,7 @@ def test_exclude_and_local_origin(tmp_path: Path) -> None:
 
 @pytest.fixture
 def hosted_origin(monkeypatch: pytest.MonkeyPatch) -> str:
+    monkeypatch.delenv("D2DV_EPHEMERAL_STORAGE", raising=False)
     origin = "https://pilot.example.test"
     monkeypatch.delenv("D2DV_PUBLIC_ORIGIN", raising=False)
     monkeypatch.setenv("RENDER_EXTERNAL_URL", origin)
@@ -140,7 +142,7 @@ def test_hosted_authentication(tmp_path: Path, hosted_origin: str) -> None:
             assert web.get("/", auth=credentials).status_code == 401
         web.auth = ("tester", "offline-kit-password")
         assert web.get("/").is_success
-        assert web.get("/api/workspace").json() == {"server_folders": False}
+        assert web.get("/api/workspace").json() == {"server_folders": False, "temporary_storage": False}
         assert web.get("/", headers={"Host": "foreign.example.test"}).status_code == 400
         assert web.put("/api/uploads?name=kit.txt", headers={"Origin": "https://elsewhere.example.test"}).status_code == 403
 
@@ -151,6 +153,16 @@ def test_hosted_requires_configuration(tmp_path: Path, hosted_origin: str, monke
     monkeypatch.delenv(setting)
     with pytest.raises(ValueError, match=setting):
         create_hosted_app(tmp_path)
+
+
+def test_free_blueprint_uses_temporary_storage(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    service, = yaml.safe_load((ROOT / "render.yaml").read_bytes())["services"]
+    assert service["plan"] == "free" and "disk" not in service
+    storage = next(v["value"] for v in service["envVars"] if v["key"] == "D2DV_EPHEMERAL_STORAGE")
+    monkeypatch.setenv("D2DV_EPHEMERAL_STORAGE", storage)
+    with TestClient(create_hosted_app(tmp_path), base_url=hosted_origin) as web:
+        web.auth = ("tester", "offline-kit-password")
+        assert web.get("/api/workspace").json() == {"server_folders": False, "temporary_storage": True}
 
 
 def test_hosted_refuses_http(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -209,7 +221,7 @@ def test_private_preview_origin_and_uploads(tmp_path: Path) -> None:
         # A private proxy can preserve the external Host or rewrite it to loopback.
         for host in ("pilot.example.test", "localhost:8010"):
             headers = {"Host": host, "Origin": origin}
-            assert web.get("/api/workspace", headers=headers).json() == {"server_folders": False}
+            assert web.get("/api/workspace", headers=headers).json() == {"server_folders": False, "temporary_storage": False}
             response = web.post("/api/batches", headers=headers, json={"folders": ["."], "schema_path": "schema.json"})
             assert response.status_code == 400
             assert "Upload the batch files" in response.json()["detail"]

@@ -84,7 +84,7 @@ def study_progress(db: sqlite3.Connection) -> list[dict]:
 
 
 def create_app(root: Path = Path("batches"), config: Path | None = None, open_url: str | None = None,
-               *, preview_origin: str | None = None) -> FastAPI:
+               *, preview_origin: str | None = None, temporary_storage: bool = False) -> FastAPI:
     hosts = ["127.0.0.1", "localhost"]
     if preview_origin is not None:
         try:
@@ -174,7 +174,7 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
 
     @app.get("/api/workspace")
     def workspace() -> dict:
-        return {"server_folders": preview_origin is None}
+        return {"server_folders": preview_origin is None, "temporary_storage": temporary_storage}
 
     @app.put("/api/uploads")
     async def upload(name: str, request: Request) -> dict:

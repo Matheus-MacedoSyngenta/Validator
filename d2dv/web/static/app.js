@@ -89,6 +89,7 @@ $("sourceMethod").onchange=e=>sourceMode(e.target.value);
 $("files").onchange=$("archives").onchange=$("schema").onchange=$("folders").oninput=updatePreview;
 sourceMode("upload");
 api("/api/workspace").then(workspace=>{
+  $("storageNotice").hidden = !workspace.temporary_storage;
   $("workspaceName").textContent = workspace.server_folders ? "Local workspace" : "Remote test workspace";
   if (workspace.server_folders) {
     $("sourceMethod").add(new Option("Local or synced folders", "folder"));

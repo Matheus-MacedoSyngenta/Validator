@@ -4,7 +4,7 @@ Validates Doc2Data outputs against their study PDFs, for 1 to 3,000 studies per 
 
 ## Cloud pilot
 
-Deploy the whole validator from a private GitHub repository using the Render Blueprint. It runs the web page and batch engine with an attached disk and a tester login. The server stays available when the workstation is off. [Deployment and first test](HOSTING.md#cloud-pilot-on-render)
+The Render Blueprint runs the web page and batch engine on a Free web service with a tester login. Use it for short tests and download results during the session. Local batch history can be lost when the service sleeps or restarts. Model calls use the corporate Portkey account. [Deployment and first test](HOSTING.md#cloud-pilot-on-render)
 
 ## Windows setup
 

@@ -23,7 +23,8 @@ def create_hosted_app(root: Path) -> FastAPI:
         raise ValueError("Set PORTKEY_API_KEY in the hosting service's secrets.")
 
     expected = b64encode(f"tester:{password}".encode("utf-8"))
-    app = create_app(root, preview_origin=origin)
+    app = create_app(root, preview_origin=origin,
+                     temporary_storage=os.environ.get("D2DV_EPHEMERAL_STORAGE") == "true")
 
     @app.middleware("http")
     async def authenticate(request: Request, call_next: RequestResponseEndpoint) -> Response:

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "${1:-}" = "serve-hosted" ]; then
-    if ! mountpoint -q /var/data; then
+    if [ "${D2DV_EPHEMERAL_STORAGE:-false}" != "true" ] && ! mountpoint -q /var/data; then
         echo 'Mount a persistent disk at /var/data for hosted batches.' >&2
         exit 1
     fi
