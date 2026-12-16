@@ -1,5 +1,6 @@
 **
 !Dockerfile
+!docker-entrypoint.sh
 !README.md
 !pyproject.toml
 !d2dv/
@@ -15,3 +16,5 @@
 !reference/
 !reference/front/
 !reference/front/validator_page_v5.html
+**/__pycache__
+**/*.pyc

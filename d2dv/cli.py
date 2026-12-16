@@ -4,6 +4,7 @@ import argparse
 import json
 import asyncio
 import logging
+import os
 import re
 import sqlite3
 import subprocess
@@ -83,6 +84,8 @@ def main() -> int:
     serve.add_argument("--preview-origin", help="Exact HTTPS address of a private forwarded port for remote testing")
     serve.add_argument("--config", type=Path)
     serve.add_argument("--no-browser", action="store_true")
+    hosted = commands.add_parser("serve-hosted", help="Run the authenticated pilot behind an HTTPS proxy")
+    hosted.add_argument("--batches", type=Path, default=Path("/var/data/batches"))
     check = commands.add_parser("doctor", help="Check the local setup and configured validator model")
     check.add_argument("--config", type=Path, help="Path to settings.yaml")
     batch = commands.add_parser("batch", help="Create or approve a batch manifest")
@@ -110,6 +113,21 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    if args.command == "serve-hosted":
+        import uvicorn
+        from d2dv.web.hosted import create_hosted_app
+        try:
+            port = int(os.environ.get("PORT", "10000"))
+            if not 1 <= port <= 65535:
+                raise ValueError
+        except ValueError:
+            parser.error("PORT must be an integer between 1 and 65535.")
+        try:
+            app = create_hosted_app(args.batches)
+        except ValueError as exc:
+            parser.error(str(exc))
+        uvicorn.run(app, host="0.0.0.0", port=port, workers=1, access_log=False)
+        return 0
     if args.command == "serve":
         import uvicorn
         from d2dv.web.app import create_app

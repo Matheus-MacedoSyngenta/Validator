@@ -93,7 +93,7 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
                     or any(x is not None for x in (url.query, url.fragment, url.username, url.password))):
                 raise ValueError
         except ValueError:
-            raise ValueError("Use the HTTPS origin of the private forwarded port, including only its host and optional port.") from None
+            raise ValueError("Use the HTTPS origin of the validator, including only its host and optional port.") from None
         hosts.append(url.host)
         preview_origin = str(url).rstrip("/")
     root = root.resolve()

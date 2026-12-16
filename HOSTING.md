@@ -1,4 +1,17 @@
-# Hosting handoff
+# Hosting the validator
+
+## Cloud pilot on Render
+
+Render runs the web page and the batch engine on one server. An attached disk holds the batch files, SQLite databases, model caches and reports across restarts. The tester can close the browser or turn off the workstation after submitting a batch. A Vercel Functions deployment would also need an external job runner and persistent storage for this application.
+
+1. Push the project, including `render.yaml` and `Dockerfile`, to your private GitHub repository. On GitHub, verify the branch shows both files. The Git repository contains the application. Batch uploads and credentials stay out of it.
+2. Sign in to Render and select **New → Blueprint**. Connect the private repository, select the branch that contains `render.yaml` and review the quoted price. The Blueprint provisions one **Starter** web service and a **5 GB** persistent disk for the single-study pilot. Both are billed. [Render dashboard](https://dashboard.render.com/) · [Persistent disks](https://render.com/docs/disks)
+3. Enter a Portkey key authorized for this host in the **PORTKEY_API_KEY** secret and apply the Blueprint. Render generates **D2DV_PILOT_PASSWORD** and supplies the external HTTPS origin and listening port. The service must be able to reach the corporate Portkey gateway to run model checks.
+4. When the service shows **Live**, copy its HTTPS URL. Open it in a private browser window and sign in as **tester** using the generated password in the service's **Environment** tab. Use this account for one tester. Corporate SSO and individual reviewer identities belong to the shared-service rollout.
+5. For the first test, copy `tests/kits/study_FICTITIOUS_FICTA-001.pdf` to `fixture.pdf` and `tests/kits/sispa_output_FICTITIOUS.json` to `fixture_output.json`. The matching names let the validator pair them. Under **New batch → Upload files**, select the two copies and attach `tests/kits/sispa_schema.json` under **Extraction schema**. Create the manifest, inspect the pair, include medium-confidence pairs if needed, then approve it and select **Run batch**.
+6. Open **Detailed** and download the Excel file. Open the same URL from a second device with the workstation off. After a service restart, reopen the completed batch and verify the report is available. Continue a paused batch with **Resume**, or an interrupted batch with **Run batch**, to reuse checkpoints.
+
+Use fictitious studies for this deployment test. Use an approved host and gateway credentials before uploading corporate studies. Keep one instance and one worker with the attached disk. Size memory and storage for larger pilot batches separately. When the test ends, remove the service and disk from Render to end their charges after saving any reports you need.
 
 ## Temporary private test with VS Code
 
@@ -20,7 +33,7 @@ The test server listens on the local loopback interface. The app accepts browser
 
 ## Hosting handoff for a shared service
 
-The Dockerfile describes a Python 3.13 and Node.js 22 package for IT review, including LibreOffice Writer. Its default command displays CLI help. The build context is restricted to application sources and resources by `.dockerignore`.
+The Docker image packages Python 3.13, Node.js 22 and LibreOffice Writer. Its default command starts `d2dv serve-hosted` on `0.0.0.0:$PORT` (default 10000). The startup script prepares the mounted disk under `/var/data` and runs the validator as an unprivileged user. Only the health probe `GET /healthz` is anonymous. For a custom domain set `D2DV_PUBLIC_ORIGIN` to its exact HTTPS origin.
 
 | Area | Decisions and work for a hosted service |
 | --- | --- |

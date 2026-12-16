@@ -3,6 +3,7 @@ import io
 import json
 import time
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 import respx
@@ -12,6 +13,7 @@ from openpyxl import load_workbook
 from d2dv.config.settings import load_settings
 from d2dv.engine.store import approved_inputs
 from d2dv.web.app import create_app
+from d2dv.web.hosted import create_hosted_app
 from test_batch_outputs import simulated
 from test_engine import prepare
 from test_rules import KITS, ROOT
@@ -32,15 +34,38 @@ def test_exclude_and_local_origin(tmp_path: Path) -> None:
         assert web.post(api + "/commands", json={"action":"run"}).status_code == 409
 
 
-def test_upload_run_review_and_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture
+def hosted_origin(monkeypatch: pytest.MonkeyPatch) -> str:
+    origin = "https://pilot.example.test"
+    monkeypatch.delenv("D2DV_PUBLIC_ORIGIN", raising=False)
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", origin)
+    monkeypatch.setenv("D2DV_PILOT_PASSWORD", "offline-kit-password")
     monkeypatch.setenv("PORTKEY_API_KEY", "offline-web-kit")
+    return origin
+
+
+@pytest.mark.parametrize("hosted", [False, True], ids=["local-files", "hosted-zip"])
+def test_upload_run_review_and_export(tmp_path: Path, hosted_origin: str, hosted: bool) -> None:
     config = ROOT / "config/settings.yaml"
-    with TestClient(create_app(tmp_path / "batches", config), base_url="http://127.0.0.1") as web:
+    root = tmp_path / "batches"
+    app = create_hosted_app(root) if hosted else create_app(root, config)
+    with TestClient(app, base_url=hosted_origin if hosted else "http://127.0.0.1") as web:
+        if hosted:
+            web.auth = ("tester", "offline-kit-password")
+            web.headers["Origin"] = hosted_origin
+
         def upload(name: str, source: str) -> str:
             return web.put("/api/uploads", params={"name":name}, content=(KITS/source).read_bytes()).json()["upload"]
 
-        files = [upload("fixture.pdf","study_FICTITIOUS_FICTA-001.pdf"),
-                 upload("fixture_output.json","sispa_output_FICTITIOUS.json")]
+        if hosted:
+            stream = io.BytesIO()
+            with ZipFile(stream, "w") as archive:
+                archive.write(KITS/"study_FICTITIOUS_FICTA-001.pdf", "fixture.pdf")
+                archive.write(KITS/"sispa_output_FICTITIOUS.json", "fixture_output.json")
+            files = [web.put("/api/uploads", params={"name": "kit.zip"}, content=stream.getvalue()).json()["upload"]]
+        else:
+            files = [upload("fixture.pdf","study_FICTITIOUS_FICTA-001.pdf"),
+                     upload("fixture_output.json","sispa_output_FICTITIOUS.json")]
         result = web.post("/api/batches", json={"uploads":files, "schema_upload":upload("schema.json","sispa_schema.json")})
         bid = result.json()["batch_id"]
         api = "/api/batches/" + bid
@@ -94,6 +119,44 @@ def test_upload_run_review_and_export(tmp_path: Path, monkeypatch: pytest.Monkey
         assert web.get(api+"/reviews").json()["metrics"] == {"adjudicated":1,"validator_wrong":0,"false_error_rate_pct":0}
         assert len(web.get(history, params={"field":field}).json()["events"]) == 6
         assert web.get(api+"/studies/STY0001/report").content == report
+    if hosted:
+        with TestClient(create_hosted_app(root), base_url=hosted_origin) as restarted:
+            restarted.auth = ("tester", "offline-kit-password")
+            assert restarted.get(api).json()["state"] == "completed"
+            assert restarted.get(api+"/reviews").json()["marks"][0]["mark"] == "Error confirmed"
+            assert restarted.get(api+"/studies/STY0001/report").content == report
+
+
+def test_hosted_authentication(tmp_path: Path, hosted_origin: str) -> None:
+    with TestClient(create_hosted_app(tmp_path), base_url=hosted_origin) as web:
+        assert web.get("/healthz").json() == {"status": "ok"}
+        for path in ("/", "/static/app.js", "/api/batches", "/api/batches/any/excel", "/viewer/any/STY0001"):
+            response = web.get(path)
+            assert response.status_code == 401
+            assert response.headers["www-authenticate"].startswith("Basic ")
+        assert web.post("/healthz").status_code == 401
+        assert web.put("/api/uploads?name=kit.txt", content=b"kit").status_code == 401
+        for credentials in [("tester", "wrong"), ("other", "offline-kit-password")]:
+            assert web.get("/", auth=credentials).status_code == 401
+        web.auth = ("tester", "offline-kit-password")
+        assert web.get("/").is_success
+        assert web.get("/api/workspace").json() == {"server_folders": False}
+        assert web.get("/", headers={"Host": "foreign.example.test"}).status_code == 400
+        assert web.put("/api/uploads?name=kit.txt", headers={"Origin": "https://elsewhere.example.test"}).status_code == 403
+
+
+@pytest.mark.parametrize("setting", ["D2DV_PILOT_PASSWORD", "RENDER_EXTERNAL_URL", "PORTKEY_API_KEY"])
+def test_hosted_requires_configuration(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch,
+                                       setting: str) -> None:
+    monkeypatch.delenv(setting)
+    with pytest.raises(ValueError, match=setting):
+        create_hosted_app(tmp_path)
+
+
+def test_hosted_refuses_http(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("D2DV_PUBLIC_ORIGIN", "http://pilot.example.test")
+    with pytest.raises(ValueError, match="HTTPS origin"):
+        create_hosted_app(tmp_path)
 
 
 def test_declared_pairs_from_producer(tmp_path: Path) -> None:

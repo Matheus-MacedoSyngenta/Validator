@@ -262,3 +262,4 @@ Rough estimate (to be measured in the pilot): ~100 AI calls per study, ~30 s per
 5. **Phase 9 scope.** Defer hosting, SharePoint, SSO and the service key until Phase 9. Phase 9 covers documentation only for these items.
 
 6. **Pilot source integration.** Enable read-only Microsoft 365 intake ahead of hosted deployment. The connector may authenticate to the corporate tenant, list the configured drive and download its files. Validation continues to use the corporate Portkey gateway.
+7. **Remote pilot after Phase 9.** Support a single-tester deployment for fictitious studies, independent of the workstation. Run the existing engine on one persistent server with authenticated HTTPS access and file or ZIP uploads. Shared team hosting, SSO and service identity provisioning are separate rollout decisions.

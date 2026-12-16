@@ -2,6 +2,10 @@
 
 Validates Doc2Data outputs against their study PDFs, for 1 to 3,000 studies per run. Design: docs/DESIGN.md. Rules for coding agents: AGENTS.md. Audited logic from the n8n validator: reference/. Build plan: prompts_for_codex/ (phases 0–9).
 
+## Cloud pilot
+
+Deploy the whole validator from a private GitHub repository using the Render Blueprint. It runs the web page and batch engine with an attached disk and a tester login. The server stays available when the workstation is off. [Deployment and first test](HOSTING.md#cloud-pilot-on-render)
+
 ## Windows setup
 
 Open PowerShell in the project directory containing `pyproject.toml`. Use Python 3.12 or 3.13, Node.js 20 or later, and Git for Windows. The following commands select Python 3.12 and use the environment's executables directly, so PowerShell activation is optional.

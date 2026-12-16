@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: d2d-batch-validator
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /healthz
+    disk:
+      name: validator-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: D2DV_PILOT_PASSWORD
+        generateValue: true
+      - key: PORTKEY_API_KEY
+        sync: false
