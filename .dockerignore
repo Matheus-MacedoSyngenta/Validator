@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!README.md
+!pyproject.toml
+!d2dv/
+!d2dv/**/*.py
+!d2dv/**/*.js
+!d2dv/engine/migrations/*.sql
+!d2dv/web/static/**
+!config/
+!config/settings.yaml
+!config/fields.csv
+!prompts/
+!prompts/*.md
+!reference/
+!reference/front/
+!reference/front/validator_page_v5.html

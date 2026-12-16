@@ -1,0 +1,12 @@
+{
+ "StudyID": "FX-2024-0117",
+ "LaboratoryName": "Exemplo Ecotox Laboratories Ltd.",
+ "Date": "14 March 2024",
+ "ReferenceProtocol": "OECD Guideline for the Testing of Chemicals No. 203 (2019)",
+ "ExecutiveSummary": "The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.",
+ "Temperature": "25 °C",
+ "StudyPeriod": "48 hours",
+ "TestResultDescription": "48-hour EC50",
+ "ObservedValue": "38.4 mg/L",
+ "StudyDirector": null
+}

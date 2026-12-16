@@ -1,0 +1,5337 @@
+{
+ "stage": "Final - Stage 1 rules + Stage 2 AI confirmation",
+ "generated_at": "2026-12-14T17:21:44.225Z",
+ "files": {
+  "pdf": "a.pdf",
+  "d2d_json": "b.json",
+  "d2d_schema": null
+ },
+ "input_control": [
+  {
+   "check": "pdf_readable",
+   "result": "PASS",
+   "detail": "6 pages, 3590 characters of text."
+  },
+  {
+   "check": "schema",
+   "result": "WARN",
+   "detail": "No D2D schema or prompt was uploaded. Fields with a defined vocabulary or format rule (picklists, \"numeric only when unqualified\", sequence within category, page format) are judged by their name only, which causes false defects. Upload the schema or prompt for a reliable result."
+  },
+  {
+   "check": "json_structure",
+   "result": "PASS",
+   "detail": "Top-level blocks: study, organism_cohorts, conditions, measured_concentrations, treatment_groups, biological_observations, statistical_methods, derived_endpoints, validity_criteria, conclusions, unmapped_content, issues"
+  },
+  {
+   "check": "same_study",
+   "result": "PASS",
+   "detail": "study_title found in PDF; contract_laboratory_report_number found in PDF"
+  }
+ ],
+ "summary": {
+  "decision": "FAIL",
+  "fields_in_d2d_output": 252,
+  "fields_with_final_verdict": 252,
+  "coverage_pct": 100,
+  "checked_by_ai": 209,
+  "checked_by_rules": 43,
+  "confirmed_correct": 51,
+  "confirmed_correct_pct": 20.2,
+  "of_which_empty_fields_accepted": 9,
+  "confirmed_defects": 5,
+  "confirmed_defects_pct": 2,
+  "needs_human_review": 196,
+  "needs_human_review_pct": 77.8,
+  "not_applicable": 0,
+  "not_applicable_pct": 0,
+  "correct_pct_of_applicable_fields": 20.2,
+  "defects_by_type": {
+   "evidence_mismatch": 1,
+   "unsupported_value": 1,
+   "wrong_mapping": 3
+  },
+  "defects_by_severity": {
+   "major": 4,
+   "critical": 1
+  },
+  "review_reasons": {
+   "AI says correct, but its supporting quote was not found in the PDF text": 195,
+   "AI says correct, Stage 1 rules disagree (incomplete_extraction)": 1
+  },
+  "by_record_family": {
+   "study": {
+    "fields": 31,
+    "correct": 6,
+    "defects": 1,
+    "review": 24,
+    "not_applicable": 0,
+    "correct_pct": 19.4
+   },
+   "organism_cohorts": {
+    "fields": 11,
+    "correct": 2,
+    "defects": 0,
+    "review": 9,
+    "not_applicable": 0,
+    "correct_pct": 18.2
+   },
+   "conditions": {
+    "fields": 31,
+    "correct": 5,
+    "defects": 1,
+    "review": 25,
+    "not_applicable": 0,
+    "correct_pct": 16.1
+   },
+   "measured_concentrations": {
+    "fields": 39,
+    "correct": 6,
+    "defects": 1,
+    "review": 32,
+    "not_applicable": 0,
+    "correct_pct": 15.4
+   },
+   "treatment_groups": {
+    "fields": 24,
+    "correct": 6,
+    "defects": 0,
+    "review": 18,
+    "not_applicable": 0,
+    "correct_pct": 25
+   },
+   "biological_observations": {
+    "fields": 39,
+    "correct": 6,
+    "defects": 2,
+    "review": 31,
+    "not_applicable": 0,
+    "correct_pct": 15.4
+   },
+   "statistical_methods": {
+    "fields": 8,
+    "correct": 2,
+    "defects": 0,
+    "review": 6,
+    "not_applicable": 0,
+    "correct_pct": 25
+   },
+   "derived_endpoints": {
+    "fields": 49,
+    "correct": 12,
+    "defects": 0,
+    "review": 37,
+    "not_applicable": 0,
+    "correct_pct": 24.5
+   },
+   "validity_criteria": {
+    "fields": 10,
+    "correct": 2,
+    "defects": 0,
+    "review": 8,
+    "not_applicable": 0,
+    "correct_pct": 20
+   },
+   "conclusions": {
+    "fields": 8,
+    "correct": 2,
+    "defects": 0,
+    "review": 6,
+    "not_applicable": 0,
+    "correct_pct": 25
+   },
+   "unmapped_content": {
+    "fields": 1,
+    "correct": 1,
+    "defects": 0,
+    "review": 0,
+    "not_applicable": 0,
+    "correct_pct": 100
+   },
+   "issues": {
+    "fields": 1,
+    "correct": 1,
+    "defects": 0,
+    "review": 0,
+    "not_applicable": 0,
+    "correct_pct": 100
+   }
+  },
+  "records_sent_to_ai": 23,
+  "schema_provided": "none",
+  "output_fields_with_schema_definition": 0,
+  "schema_fields_absent_from_output": 0,
+  "units_with_truncated_pdf_context": 0,
+  "pages_read_by_ocr": [],
+  "ai_errors": 0,
+  "not_counted": "D2D run information (metadata block) is not counted. Schema fields that are absent from the output are listed separately and not counted."
+ },
+ "confirmed_defects": [
+  {
+   "field_path": "study.glp.pdf_page",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "1",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "ai_status": "evidence_mismatch",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "Rule: Quote not on cited page 1; found on page 2. Cited page 1 is wrong: the quote is on page 2. | AI had said: x",
+   "decision_basis": "Rule (deterministic: broken link, wrong page, structure or value not allowed by the schema); overrides the AI"
+  },
+  {
+   "field_path": "conditions[COND-03].exact_evidence",
+   "record_family": "conditions",
+   "checked_by": "rule",
+   "d2d_value": "Total hardness was 250 mg/L as CaCO3.",
+   "final_result": "confirmed_defect",
+   "severity": "critical",
+   "ai_status": "unsupported_value",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "Total hardness was 250 mg/L as CaCO3.",
+   "quote_verified": false,
+   "explanation": "Quote not found anywhere in the PDF text.",
+   "decision_basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].treatment_group_id",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-09",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "ai_status": "wrong_mapping",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "Rule: \"GRP-09\" does not exist in treatment_groups. \"GRP-09\" does not exist in this output. | AI had said: x",
+   "decision_basis": "Rule (deterministic: broken link, wrong page, structure or value not allowed by the schema); overrides the AI"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].replicate_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Rep A",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "ai_status": "wrong_mapping",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "Rule: \"Rep A\" does not exist in replicates. | AI had said: x",
+   "decision_basis": "Rule (deterministic: broken link, wrong page, structure or value not allowed by the schema); overrides the AI"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].replicate_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Rep B",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "ai_status": "wrong_mapping",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "Rule: \"Rep B\" does not exist in replicates. | AI had said: x",
+   "decision_basis": "Rule (deterministic: broken link, wrong page, structure or value not allowed by the schema); overrides the AI"
+  }
+ ],
+ "human_review_queue": [
+  {
+   "field_path": "study.study_title",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.contract_laboratory_name",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Exemplo Ecotox Laboratories Ltd.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.contract_laboratory_report_number",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "FX-2024-0117",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.test_start_date_literal",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "12 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.test_end_date_literal",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "14 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.test_duration_numeric",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.test_duration_unit",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.test_exposure_regime",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "STATIC",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.evidence_status",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.pdf_page",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "1; 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.source_location",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Title page; Materials and Methods",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.source_representation",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_category",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "OECD",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_number",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "202",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_literal",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].evidence_status",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].pdf_page",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "1",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].source_location",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Title page",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].source_representation",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.glp.glp_reported",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": true,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.glp.glp_classification",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "GLP reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.glp.evidence_status",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.glp.source_location",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "Statement of GLP Compliance",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "study.glp.source_representation",
+   "record_family": "study",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].latin_name",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].strain_clone",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "DM-5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_literal",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "less than 24 hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_qualifier",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "less than",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_unit",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].evidence_status",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].pdf_page",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].source_location",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "Materials and Methods, Test organism",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].source_representation",
+   "record_family": "organism_cohorts",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_name",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "temperature",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_type",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_value_literal",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "20.0 - 21.5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_value_unit",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "°C",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].evidence_status",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].pdf_page",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].source_location",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Table 1, End (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-01].source_representation",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_name",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "pH",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_type",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_value_literal",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "7.6 - 7.9",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_value_unit",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "pH units",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].evidence_status",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].pdf_page",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].source_location",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Table 1, End (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-02].source_representation",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_name",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "hardness",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_type",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_numeric",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": 250,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_literal",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "250",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_unit",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "mg/L as CaCO3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].evidence_status",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].pdf_page",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].source_location",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "Materials and Methods, Dilution water",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conditions[COND-03].source_representation",
+   "record_family": "conditions",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].treatment_group_id",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-04",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].nominal_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].nominal_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].determined_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "24.6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].determined_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].sample_timepoint_value",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": 0,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].sample_timepoint_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].evidence_status",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].pdf_page",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].source_location",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Table 2, 25 mg/L row, Measured 0 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].source_representation",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].treatment_group_id",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-04",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].nominal_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].nominal_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].determined_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "24.6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].determined_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].sample_timepoint_value",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].sample_timepoint_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].evidence_status",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].pdf_page",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].source_location",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Table 2, 25 mg/L row, Measured 48 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].source_representation",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].nominal_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].nominal_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].determined_concentration_literal",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "29.8",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].determined_concentration_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].sample_timepoint_value",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].sample_timepoint_unit",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].evidence_status",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].pdf_page",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].source_location",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "Table 2, 50 mg/L row, Measured 48 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].source_representation",
+   "record_family": "measured_concentrations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].group_name",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Control",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].group_type",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "negative control",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].evidence_status",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].pdf_page",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].source_location",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].source_representation",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].group_name",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "25 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].group_type",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "treatment",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].evidence_status",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].pdf_page",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].source_location",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].source_representation",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].group_name",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "50 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].group_type",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "treatment",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].evidence_status",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].pdf_page",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].source_location",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].source_representation",
+   "record_family": "treatment_groups",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].treatment_group_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-05",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_name",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_value_numeric",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 3,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "individuals",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].timepoint_value",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].timepoint_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].evidence_status",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].pdf_page",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].source_location",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Table 3, 50 mg/L, Rep A",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].source_representation",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].treatment_group_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-05",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_name",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_value_numeric",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 3,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "individuals",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].timepoint_value",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].timepoint_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].evidence_status",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].pdf_page",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].source_location",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Table 3, 50 mg/L, Rep B",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].source_representation",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].treatment_group_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "GRP-01",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].replicate_id",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Not applicable",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_name",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_value_numeric",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 0,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Percent",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].timepoint_value",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].timepoint_unit",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].evidence_status",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].pdf_page",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].source_location",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "Table 3, Control, % (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].source_representation",
+   "record_family": "biological_observations",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].purpose",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "EC50 values",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].method_name",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "moving average",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].evidence_status",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].pdf_page",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].source_location",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "Materials and Methods, Statistical method",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].source_representation",
+   "record_family": "statistical_methods",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].endpoint_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_numeric",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 100,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_literal",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "100",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_qualifier",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": null,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x | Stage 1: Evidence shows \">100\" but the extracted value has no qualifier.",
+   "decision_basis": "AI says correct, Stage 1 rules disagree (incomplete_extraction)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].concentration_basis",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].interval_value",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 24,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].interval_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].latin_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].evidence_status",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].pdf_page",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].source_location",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Table 4, EC50 24 h row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].source_representation",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].endpoint_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_numeric",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 38.4,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_literal",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "38.4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].concentration_basis",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].interval_value",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].interval_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].latin_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].evidence_status",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].pdf_page",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].source_location",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Table 4, EC50 48 h row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].source_representation",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].endpoint_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "NOEC",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_numeric",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 25,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_literal",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].concentration_basis",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].interval_value",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].interval_unit",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].latin_name",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].evidence_status",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].pdf_page",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].source_location",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "Table 4, NOEC row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].source_representation",
+   "record_family": "derived_endpoints",
+   "checked_by": "ai",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].criterion_name",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "Control immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].criterion_literal",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "not more than 10%",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].observed_value_literal",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "0%",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].fulfilment",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "fulfilled",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].evidence_status",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].pdf_page",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].source_location",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "Biological Results",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].source_representation",
+   "record_family": "validity_criteria",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_type",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "study conclusion",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_text_literal",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].evidence_status",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].pdf_page",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].source_location",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "Conclusion",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].source_representation",
+   "record_family": "conclusions",
+   "checked_by": "ai",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  }
+ ],
+ "not_applicable_fields": [],
+ "confirmed_correct_fields": [
+  {
+   "field_path": "study.study_id",
+   "d2d_value": "STUDY-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "study.exact_evidence",
+   "d2d_value": "Experimental start date: 12 March 2024\nTest design: static, 48 hours, no feeding.",
+   "pdf_page": 1,
+   "pdf_quote": "Experimental start date: 12 March 2024\nTest design: static, 48 hours, no feeding.",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "study.test_notes",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_id",
+   "d2d_value": "GL-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].exact_evidence",
+   "d2d_value": "Guideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+   "pdf_page": 1,
+   "pdf_quote": "Guideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "study.glp.exact_evidence",
+   "d2d_value": "This study was conducted in compliance with the OECD Principles of Good Laboratory Practice",
+   "pdf_page": 2,
+   "pdf_quote": "This study was conducted in compliance with the OECD Principles of Good Laboratory Practice",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].organism_cohort_id",
+   "d2d_value": "ORG-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].exact_evidence",
+   "d2d_value": "Test organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24 hours.",
+   "pdf_page": 3,
+   "pdf_quote": "Test organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24 hours.",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_id",
+   "d2d_value": "COND-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "conditions[COND-01].exact_evidence",
+   "d2d_value": "Temperature (°C) | 20.1 - 20.4 | 20.0 - 21.5",
+   "pdf_page": 3,
+   "pdf_quote": "Temperature (°C) | 20.1 - 20.4 | 20.0 - 21.5",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_id",
+   "d2d_value": "COND-02",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "conditions[COND-02].exact_evidence",
+   "d2d_value": "pH | 7.8 - 7.9 | 7.6 - 7.9",
+   "pdf_page": 3,
+   "pdf_quote": "pH | 7.8 - 7.9 | 7.6 - 7.9",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_id",
+   "d2d_value": "COND-03",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].measurement_id",
+   "d2d_value": "MC-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].exact_evidence",
+   "d2d_value": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "pdf_page": 4,
+   "pdf_quote": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].measurement_id",
+   "d2d_value": "MC-02",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].exact_evidence",
+   "d2d_value": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "pdf_page": 4,
+   "pdf_quote": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].measurement_id",
+   "d2d_value": "MC-03",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].exact_evidence",
+   "d2d_value": "50 | 49.1 | 29.8 | 39.5 | 79",
+   "pdf_page": 4,
+   "pdf_quote": "50 | 49.1 | 29.8 | 39.5 | 79",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].treatment_group_id",
+   "d2d_value": "GRP-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].exact_evidence",
+   "d2d_value": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "pdf_page": 5,
+   "pdf_quote": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].treatment_group_id",
+   "d2d_value": "GRP-04",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].exact_evidence",
+   "d2d_value": "25 | 1 | 2 | 1 | 2 | 1/20 | 6/20 | 30",
+   "pdf_page": 5,
+   "pdf_quote": "25 | 1 | 2 | 1 | 2 | 1/20 | 6/20 | 30",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].treatment_group_id",
+   "d2d_value": "GRP-05",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "pdf_page": 5,
+   "pdf_quote": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].observation_id",
+   "d2d_value": "OBS-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "pdf_page": 5,
+   "pdf_quote": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].observation_id",
+   "d2d_value": "OBS-02",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "pdf_page": 5,
+   "pdf_quote": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].observation_id",
+   "d2d_value": "OBS-03",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].exact_evidence",
+   "d2d_value": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "pdf_page": 5,
+   "pdf_quote": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].statistical_method_id",
+   "d2d_value": "STAT-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].exact_evidence",
+   "d2d_value": "EC50 values were calculated by probit analysis",
+   "pdf_page": 3,
+   "pdf_quote": "EC50 values were calculated by probit analysis",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].endpoint_id",
+   "d2d_value": "EP-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].exact_evidence",
+   "d2d_value": "EC50 | 24 h | >100 mg/L | not determinable | nominal",
+   "pdf_page": 6,
+   "pdf_quote": "EC50 | 24 h | >100 mg/L | not determinable | nominal",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].lower_confidence_limit_literal",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].upper_confidence_limit_literal",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].endpoint_id",
+   "d2d_value": "EP-02",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].exact_evidence",
+   "d2d_value": "EC50 | 48 h | 38.4 mg/L | 31.2 - 47.1 mg/L | mean measured",
+   "pdf_page": 6,
+   "pdf_quote": "EC50 | 48 h | 38.4 mg/L | 31.2 - 47.1 mg/L | mean measured",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_qualifier",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].lower_confidence_limit_literal",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].upper_confidence_limit_literal",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].endpoint_id",
+   "d2d_value": "EP-03",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].exact_evidence",
+   "d2d_value": "NOEC | 48 h | 12.5 mg/L (9.6 mg/L mean measured)",
+   "pdf_page": 6,
+   "pdf_quote": "NOEC | 48 h | 12.5 mg/L (9.6 mg/L mean measured)",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_qualifier",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].validity_criterion_id",
+   "d2d_value": "VAL-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].exact_evidence",
+   "d2d_value": "The control immobilisation of 0% meets the validity criterion of the guideline (not more than 10%).",
+   "pdf_page": 5,
+   "pdf_quote": "The control immobilisation of 0% meets the validity criterion of the guideline (not more than 10%).",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_id",
+   "d2d_value": "CONCL-01",
+   "pdf_page": null,
+   "pdf_quote": null,
+   "basis": "Rule: own ID"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].exact_evidence",
+   "d2d_value": "the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations",
+   "pdf_page": 6,
+   "pdf_quote": "the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations",
+   "basis": "Rule: evidence quote"
+  },
+  {
+   "field_path": "unmapped_content",
+   "d2d_value": [],
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  },
+  {
+   "field_path": "issues",
+   "d2d_value": [],
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  }
+ ],
+ "field_by_field": [
+  {
+   "field_path": "study.study_id",
+   "d2d_value": "STUDY-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "study.exact_evidence",
+   "d2d_value": "Experimental start date: 12 March 2024\nTest design: static, 48 hours, no feeding.",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "study.study_title",
+   "d2d_value": "FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.contract_laboratory_name",
+   "d2d_value": "Exemplo Ecotox Laboratories Ltd.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.contract_laboratory_report_number",
+   "d2d_value": "FX-2024-0117",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_start_date_literal",
+   "d2d_value": "12 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_end_date_literal",
+   "d2d_value": "14 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_duration_numeric",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_duration_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_exposure_regime",
+   "d2d_value": "STATIC",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.test_notes",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.pdf_page",
+   "d2d_value": "1; 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.source_location",
+   "d2d_value": "Title page; Materials and Methods",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_id",
+   "d2d_value": "GL-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].exact_evidence",
+   "d2d_value": "Guideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_category",
+   "d2d_value": "OECD",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_number",
+   "d2d_value": "202",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].guideline_literal",
+   "d2d_value": "OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].pdf_page",
+   "d2d_value": "1",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].source_location",
+   "d2d_value": "Title page",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.guidelines[GL-01].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.exact_evidence",
+   "d2d_value": "This study was conducted in compliance with the OECD Principles of Good Laboratory Practice",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "study.glp.glp_reported",
+   "d2d_value": true,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.glp_classification",
+   "d2d_value": "GLP reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.pdf_page",
+   "d2d_value": "1",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.source_location",
+   "d2d_value": "Statement of GLP Compliance",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "study.glp.source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].organism_cohort_id",
+   "d2d_value": "ORG-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].exact_evidence",
+   "d2d_value": "Test organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24 hours.",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].latin_name",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].strain_clone",
+   "d2d_value": "DM-5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_literal",
+   "d2d_value": "less than 24 hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_qualifier",
+   "d2d_value": "less than",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].age_unit",
+   "d2d_value": "hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].pdf_page",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].source_location",
+   "d2d_value": "Materials and Methods, Test organism",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "organism_cohorts[ORG-01].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_id",
+   "d2d_value": "COND-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-01].exact_evidence",
+   "d2d_value": "Temperature (°C) | 20.1 - 20.4 | 20.0 - 21.5",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_name",
+   "d2d_value": "temperature",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_type",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_value_literal",
+   "d2d_value": "20.0 - 21.5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].condition_value_unit",
+   "d2d_value": "°C",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].pdf_page",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].source_location",
+   "d2d_value": "Table 1, End (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-01].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_id",
+   "d2d_value": "COND-02",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-02].exact_evidence",
+   "d2d_value": "pH | 7.8 - 7.9 | 7.6 - 7.9",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_name",
+   "d2d_value": "pH",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_type",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_value_literal",
+   "d2d_value": "7.6 - 7.9",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].condition_value_unit",
+   "d2d_value": "pH units",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].pdf_page",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].source_location",
+   "d2d_value": "Table 1, End (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-02].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_id",
+   "d2d_value": "COND-03",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-03].exact_evidence",
+   "d2d_value": "Total hardness was 250 mg/L as CaCO3.",
+   "final_result": "confirmed_defect",
+   "severity": "critical",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_name",
+   "d2d_value": "hardness",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_type",
+   "d2d_value": "observed",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_numeric",
+   "d2d_value": 250,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_literal",
+   "d2d_value": "250",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].condition_value_unit",
+   "d2d_value": "mg/L as CaCO3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].pdf_page",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].source_location",
+   "d2d_value": "Materials and Methods, Dilution water",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conditions[COND-03].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].measurement_id",
+   "d2d_value": "MC-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].exact_evidence",
+   "d2d_value": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].treatment_group_id",
+   "d2d_value": "GRP-04",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].nominal_concentration_literal",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].nominal_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].determined_concentration_literal",
+   "d2d_value": "24.6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].determined_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].sample_timepoint_value",
+   "d2d_value": 0,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].sample_timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].pdf_page",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].source_location",
+   "d2d_value": "Table 2, 25 mg/L row, Measured 0 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-01].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].measurement_id",
+   "d2d_value": "MC-02",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].exact_evidence",
+   "d2d_value": "25 | 24.6 | 11.0 | 17.8 | 71",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].treatment_group_id",
+   "d2d_value": "GRP-04",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].nominal_concentration_literal",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].nominal_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].determined_concentration_literal",
+   "d2d_value": "24.6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].determined_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].sample_timepoint_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].sample_timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].pdf_page",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].source_location",
+   "d2d_value": "Table 2, 25 mg/L row, Measured 48 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-02].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].measurement_id",
+   "d2d_value": "MC-03",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].exact_evidence",
+   "d2d_value": "50 | 49.1 | 29.8 | 39.5 | 79",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].treatment_group_id",
+   "d2d_value": "GRP-09",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].nominal_concentration_literal",
+   "d2d_value": "50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].nominal_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].determined_concentration_literal",
+   "d2d_value": "29.8",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].determined_concentration_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].sample_timepoint_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].sample_timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].pdf_page",
+   "d2d_value": "4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].source_location",
+   "d2d_value": "Table 2, 50 mg/L row, Measured 48 h",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "measured_concentrations[MC-03].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].treatment_group_id",
+   "d2d_value": "GRP-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].exact_evidence",
+   "d2d_value": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].group_name",
+   "d2d_value": "Control",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].group_type",
+   "d2d_value": "negative control",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].source_location",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-01].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].treatment_group_id",
+   "d2d_value": "GRP-04",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].exact_evidence",
+   "d2d_value": "25 | 1 | 2 | 1 | 2 | 1/20 | 6/20 | 30",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].group_name",
+   "d2d_value": "25 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].group_type",
+   "d2d_value": "treatment",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].source_location",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-04].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].treatment_group_id",
+   "d2d_value": "GRP-05",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].group_name",
+   "d2d_value": "50 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].group_type",
+   "d2d_value": "treatment",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].source_location",
+   "d2d_value": "Table 3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "treatment_groups[GRP-05].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].observation_id",
+   "d2d_value": "OBS-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].treatment_group_id",
+   "d2d_value": "GRP-05",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].replicate_id",
+   "d2d_value": "Rep A",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_name",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_value_numeric",
+   "d2d_value": 3,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].response_unit",
+   "d2d_value": "individuals",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].timepoint_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].source_location",
+   "d2d_value": "Table 3, 50 mg/L, Rep A",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-01].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].observation_id",
+   "d2d_value": "OBS-02",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].exact_evidence",
+   "d2d_value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].treatment_group_id",
+   "d2d_value": "GRP-05",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].replicate_id",
+   "d2d_value": "Rep B",
+   "final_result": "confirmed_defect",
+   "severity": "major",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_name",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_value_numeric",
+   "d2d_value": 3,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].response_unit",
+   "d2d_value": "individuals",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].timepoint_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].source_location",
+   "d2d_value": "Table 3, 50 mg/L, Rep B",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-02].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].observation_id",
+   "d2d_value": "OBS-03",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].exact_evidence",
+   "d2d_value": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].treatment_group_id",
+   "d2d_value": "GRP-01",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].replicate_id",
+   "d2d_value": "Not applicable",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_name",
+   "d2d_value": "immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_value_numeric",
+   "d2d_value": 0,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].response_unit",
+   "d2d_value": "Percent",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].timepoint_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].timepoint_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].source_location",
+   "d2d_value": "Table 3, Control, % (48 h)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "biological_observations[OBS-03].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].statistical_method_id",
+   "d2d_value": "STAT-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].exact_evidence",
+   "d2d_value": "EC50 values were calculated by probit analysis",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].purpose",
+   "d2d_value": "EC50 values",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].method_name",
+   "d2d_value": "moving average",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].pdf_page",
+   "d2d_value": "3",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].source_location",
+   "d2d_value": "Materials and Methods, Statistical method",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "statistical_methods[STAT-01].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].endpoint_id",
+   "d2d_value": "EP-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].exact_evidence",
+   "d2d_value": "EC50 | 24 h | >100 mg/L | not determinable | nominal",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].endpoint_name",
+   "d2d_value": "EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_numeric",
+   "d2d_value": 100,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_literal",
+   "d2d_value": "100",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_qualifier",
+   "d2d_value": null,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].result_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].concentration_basis",
+   "d2d_value": "Nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].lower_confidence_limit_literal",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].upper_confidence_limit_literal",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].interval_value",
+   "d2d_value": 24,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].interval_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].latin_name",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].pdf_page",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].source_location",
+   "d2d_value": "Table 4, EC50 24 h row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-01].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].endpoint_id",
+   "d2d_value": "EP-02",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].exact_evidence",
+   "d2d_value": "EC50 | 48 h | 38.4 mg/L | 31.2 - 47.1 mg/L | mean measured",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].endpoint_name",
+   "d2d_value": "EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_numeric",
+   "d2d_value": 38.4,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_literal",
+   "d2d_value": "38.4",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_qualifier",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].result_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].concentration_basis",
+   "d2d_value": "Nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].lower_confidence_limit_literal",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].upper_confidence_limit_literal",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].interval_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].interval_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].latin_name",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].pdf_page",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].source_location",
+   "d2d_value": "Table 4, EC50 48 h row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-02].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].endpoint_id",
+   "d2d_value": "EP-03",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].exact_evidence",
+   "d2d_value": "NOEC | 48 h | 12.5 mg/L (9.6 mg/L mean measured)",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].endpoint_name",
+   "d2d_value": "NOEC",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_numeric",
+   "d2d_value": 25,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_literal",
+   "d2d_value": "25",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_qualifier",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].result_unit",
+   "d2d_value": "mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].concentration_basis",
+   "d2d_value": "nominal",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].interval_value",
+   "d2d_value": 48,
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].interval_unit",
+   "d2d_value": "Hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].latin_name",
+   "d2d_value": "Daphnia magna",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].pdf_page",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].source_location",
+   "d2d_value": "Table 4, NOEC row",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "derived_endpoints[EP-03].source_representation",
+   "d2d_value": "table",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].validity_criterion_id",
+   "d2d_value": "VAL-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].exact_evidence",
+   "d2d_value": "The control immobilisation of 0% meets the validity criterion of the guideline (not more than 10%).",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].criterion_name",
+   "d2d_value": "Control immobilisation",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].criterion_literal",
+   "d2d_value": "not more than 10%",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].observed_value_literal",
+   "d2d_value": "0%",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].fulfilment",
+   "d2d_value": "fulfilled",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].pdf_page",
+   "d2d_value": "5",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].source_location",
+   "d2d_value": "Biological Results",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "validity_criteria[VAL-01].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_id",
+   "d2d_value": "CONCL-01",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].exact_evidence",
+   "d2d_value": "the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations",
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "rule"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_type",
+   "d2d_value": "study conclusion",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].conclusion_text_literal",
+   "d2d_value": "Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].evidence_status",
+   "d2d_value": "Reported",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].pdf_page",
+   "d2d_value": "6",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].source_location",
+   "d2d_value": "Conclusion",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "conclusions[CONCL-01].source_representation",
+   "d2d_value": "narrative",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "unmapped_content",
+   "d2d_value": [],
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "issues",
+   "d2d_value": [],
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  }
+ ],
+ "stage1_report": {
+  "decision": "FAIL",
+  "records_checked": 22,
+  "records_with_issues": 6,
+  "records_without_rule_issues_pct": 72.7,
+  "findings_total": 6,
+  "findings_by_status": {
+   "evidence_mismatch": 1,
+   "unsupported_value": 1,
+   "broken_reference": 3,
+   "incomplete_extraction": 1
+  },
+  "findings_by_severity": {
+   "major": 4,
+   "critical": 2
+  },
+  "pages_read_by_ocr": [],
+  "pages_sent_to_ocr": {},
+  "quotes_on_scanned_pages_to_review": 0
+ },
+ "stage1_findings_not_matched_to_a_field": [],
+ "ai_verdicts_for_unknown_fields": [],
+ "schema_fields_absent_from_output": [],
+ "ai_errors": []
+}

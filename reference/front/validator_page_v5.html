@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D2D Extraction Validator</title>
+<style>
+  :root{
+    --blue:#004fa2; --blue-dark:#003b7a; --blue-deep:#00264f; --blue-tint:#e9f1fa; --blue-line:#c9dbef;
+    --green:#00a66e; --green-dark:#00805a; --olive:#71830b;
+    --bg:#f3f5f8; --card:#ffffff; --ink:#18222f; --muted:#5a6575; --faint:#8a94a3; --line:#dde3ea;
+    --ok:#00805a; --ok-bg:#e3f4ec; --bad:#c0262d; --bad-bg:#fcebec; --crit:#8a1218;
+    --rev:#a85a00; --rev-bg:#fff2df; --na:#5f6b7a; --na-bg:#eef1f4;
+    --radius:6px; --shadow:0 1px 2px rgba(16,32,56,.06),0 1px 1px rgba(16,32,56,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100vh;display:flex;flex-direction:column;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font:inherit;cursor:pointer}
+  a{color:var(--blue)}
+  .hide{display:none!important}
+
+  /* header */
+  .top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .top .in{max-width:1240px;margin:0 auto;padding:0 32px;height:72px;display:flex;align-items:center;gap:28px}
+  .brand{display:flex;align-items:center;gap:18px;min-width:0}
+  .brand img{height:30px;width:auto;display:block}
+  .brand .div{width:1px;height:28px;background:var(--line)}
+  .brand .app{display:flex;flex-direction:column;line-height:1.2}
+  .brand .app b{font-size:15px;font-weight:600;color:var(--blue-dark);white-space:nowrap}
+  .brand .app span{font-size:11.5px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+  .spacer{flex:1}
+  .nav{display:flex;height:100%}
+  .nav button{background:none;border:0;padding:0 18px;height:100%;color:var(--ink);font-weight:500;border-bottom:3px solid transparent;border-top:3px solid transparent}
+  .nav button:hover{color:var(--blue)}
+  .nav button.on{color:var(--blue);border-bottom-color:var(--green)}
+  .iconbtn{background:none;border:1px solid transparent;color:var(--blue-dark);padding:8px;border-radius:50%;display:flex}
+  .iconbtn:hover{background:var(--blue-tint)}
+
+  /* hero */
+  .hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-120px;top:-160px;width:520px;height:520px;border-radius:50%;background:rgba(255,255,255,.05)}
+  .hero .in{max-width:1240px;margin:0 auto;padding:36px 32px 84px;position:relative;z-index:1}
+  .eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+  .hero .eyebrow{color:#a9cdf0}
+  .hero h1{font-size:30px;font-weight:600;margin:8px 0 8px;letter-spacing:-.01em}
+  .hero p{margin:0;max-width:640px;color:#dce9f7;font-size:15px}
+  .hero .bar{width:48px;height:4px;background:var(--green);border-radius:2px;margin-top:22px}
+
+  main{max-width:1240px;width:100%;margin:0 auto;padding:32px 32px 56px;flex:1}
+  .view{display:none} .view.on{display:block}
+  .lift{margin-top:-64px;position:relative;z-index:2}
+  body.nohero .lift{margin-top:0}
+  body.nohero .hero{display:none}
+
+  /* cards and sections */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .pad{padding:24px 28px}
+  .sec-h{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+  .num{width:26px;height:26px;border-radius:50%;background:var(--blue-tint);color:var(--blue);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .sec-h h2{font-size:16px;font-weight:600;margin:0}
+  .sec-h .sub{color:var(--muted);font-size:13px;margin-left:auto}
+  .sep{height:1px;background:var(--line);margin:24px -28px}
+  h2.plain{font-size:16px;font-weight:600;margin:28px 0 12px}
+  .muted{color:var(--muted)} .small{font-size:12.5px} .faint{color:var(--faint)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:24px;padding:8px 20px;font-weight:600;font-size:13.5px;white-space:nowrap}
+  .btn:hover{background:var(--blue-tint)}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+  .btn.primary:disabled{background:#a8bdd5;border-color:#a8bdd5;cursor:not-allowed}
+  .btn.quiet{border-color:var(--line);color:var(--ink)}
+  .btn.quiet:hover{background:var(--bg)}
+  .btn.sm{padding:5px 14px;font-size:12.5px}
+  .btn svg{flex:none}
+
+  /* upload tiles */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:900px){.tiles{grid-template-columns:1fr}}
+  .tile{border:1.5px dashed #b9c6d6;border-radius:var(--radius);background:#fafbfd;padding:20px;cursor:pointer;transition:border-color .15s,background .15s;min-height:168px;display:flex;flex-direction:column;gap:10px}
+  .tile:hover,.tile.over{border-color:var(--blue);background:var(--blue-tint)}
+  .tile.has{border-style:solid;border-color:var(--blue-line);background:#fff;cursor:default}
+  .tile .row{display:flex;align-items:center;gap:12px}
+  .ico{width:40px;height:40px;border-radius:50%;background:var(--blue-tint);color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
+  .tile.has .ico{background:var(--ok-bg);color:var(--ok)}
+  .tile .t{font-weight:600}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px}
+  .tag.req{background:var(--blue-tint);color:var(--blue)}
+  .tag.opt{background:var(--na-bg);color:var(--na)}
+  .tile .hint{color:var(--muted);font-size:12.5px;margin-top:auto}
+  .tile .fname{font-size:13px;font-weight:600;color:var(--blue-dark);word-break:break-all}
+  .tile .meta{font-size:12px;color:var(--muted)}
+  .tile .acts{display:flex;gap:14px;margin-top:auto}
+  .linkbtn{border:0;background:none;color:var(--blue);font-weight:600;font-size:12.5px;padding:0}
+  .linkbtn:hover{text-decoration:underline}
+
+  .opt-row{display:flex;gap:16px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:#fafbfd}
+  .opt-row + .opt-row{margin-top:10px}
+  .switch{position:relative;width:42px;height:24px;flex:none;margin-top:1px}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:#c3ccd7;border-radius:24px;transition:.15s;cursor:pointer}
+  .switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch input:checked+span{background:var(--blue)}
+  .switch input:checked+span:before{transform:translateX(18px)}
+  .opt-row b{display:block;font-weight:600}
+  .opt-row .ico{width:24px;height:24px;background:none;color:var(--blue)}
+  .foot-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+
+  .msg{border-radius:var(--radius);padding:12px 16px;margin:16px 0;display:flex;gap:10px;align-items:flex-start;font-size:13.5px}
+  .msg svg{flex:none;margin-top:2px}
+  .msg.err{background:var(--bad-bg);color:var(--bad);border:1px solid #f1c2c4}
+  .msg.info{background:var(--blue-tint);color:var(--blue-dark);border:1px solid var(--blue-line)}
+  .msg.warn{background:var(--rev-bg);color:#7a4300;border:1px solid #f2d2a4}
+
+  /* aside */
+  .aside h3{font-size:13px;font-weight:600;margin:0 0 12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .steps-list{list-style:none;margin:0;padding:0;counter-reset:s}
+  .steps-list li{position:relative;padding:0 0 16px 38px;counter-increment:s}
+  .steps-list li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .steps-list li:after{content:"";position:absolute;left:11.5px;top:28px;bottom:4px;width:1px;background:var(--line)}
+  .steps-list li:last-child{padding-bottom:0} .steps-list li:last-child:after{display:none}
+  .steps-list b{display:block;font-weight:600;font-size:13.5px}
+  .steps-list span{color:var(--muted);font-size:12.5px}
+  .legend-list{list-style:none;margin:0;padding:0}
+  .legend-list li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .legend-list li:first-child{border-top:0}
+  .legend-list .pill{flex:none;min-width:104px;text-align:center}
+
+  /* running */
+  .run-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px}
+  @media(max-width:900px){.run-grid{grid-template-columns:1fr}}
+  .progress{height:4px;background:var(--blue-tint);border-radius:2px;overflow:hidden;margin:20px 0 4px}
+  .progress div{height:100%;width:30%;background:var(--blue);border-radius:2px;animation:slide 1.6s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+  .vsteps{list-style:none;margin:0;padding:0}
+  .vsteps li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+  .vsteps li:first-child{border-top:0}
+  .dot{width:24px;height:24px;border-radius:50%;border:2px solid #c3ccd7;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px}
+  .done .dot{background:var(--green);border-color:var(--green)}
+  .active .dot{border-color:var(--blue);border-right-color:transparent;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .vsteps b{display:block;font-weight:600}
+  .timer{font-size:28px;font-weight:600;color:var(--blue-dark);font-variant-numeric:tabular-nums}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all;font-weight:500}
+
+  /* result header */
+  .rhead{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .rhead .meta{flex:1;min-width:280px}
+  .rhead h1{font-size:22px;font-weight:600;margin:4px 0 6px}
+  .decision{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:4px;font-weight:700;font-size:13px;letter-spacing:.06em}
+  .decision i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+  .d-PASS{background:var(--ok-bg);color:var(--ok)} .d-FAIL{background:var(--bad-bg);color:var(--bad)}
+  .d-REVIEW{background:var(--rev-bg);color:var(--rev)} .d-OTHER{background:var(--na-bg);color:var(--na)}
+  .filemeta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+  .filemeta span b{color:var(--ink);font-weight:500}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .menu{position:relative}
+  .menu .list{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(16,32,56,.12);z-index:30;min-width:280px;padding:6px}
+  .menu.open .list{display:block}
+  .menu .list button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:4px;font-size:13px}
+  .menu .list button span{display:block;color:var(--muted);font-size:12px}
+  .menu .list button:hover{background:var(--blue-tint)}
+
+  /* tabs */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:24px 0 20px}
+  .tabs button{border:0;background:none;padding:12px 16px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+  .rtab{display:none} .rtab.on{display:block}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  @media(max-width:1000px){.metrics{grid-template-columns:repeat(2,1fr)}}
+  .metric{padding:16px 18px;border-left:4px solid var(--blue-line)}
+  .metric .l{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .metric .v{font-size:28px;font-weight:600;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}
+  .metric .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .metric.m-ok{border-left-color:var(--green)} .metric.m-bad{border-left-color:var(--bad)} .metric.m-rev{border-left-color:#e39a2d} .metric.m-na{border-left-color:#b8c1cc}
+  .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--na-bg);margin:4px 0 12px}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .sq{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px} @media(max-width:900px){.two{grid-template-columns:1fr}}
+  .bar2{display:grid;grid-template-columns:190px 1fr 34px;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+  .bar2 .t{height:8px;background:var(--na-bg);border-radius:4px;overflow:hidden} .bar2 .t div{height:100%;background:var(--bad)}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;background:#fff}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#f7f9fb;position:sticky;top:0;z-index:1}
+  tbody tr:last-child td{border-bottom:0}
+  .twrap{border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:70vh;background:#fff;box-shadow:var(--shadow)}
+  tr.row{cursor:pointer} tr.row:hover td{background:#f6f9fd}
+  .num-c{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+  .p-correct{background:var(--ok-bg);color:var(--ok)} .p-defect{background:var(--bad-bg);color:var(--bad)}
+  .p-review{background:var(--rev-bg);color:var(--rev)} .p-na{background:var(--na-bg);color:var(--na)}
+  .sev{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;text-transform:capitalize}
+  .sev i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .sev-critical{color:var(--crit)} .sev-critical i{background:var(--crit)}
+  .sev-major{color:var(--bad)} .sev-major i{background:var(--bad)}
+  .sev-minor{color:var(--rev)} .sev-minor i{background:#e39a2d}
+  .scan{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--blue-tint);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+  .path{font-family:Consolas,"SFMono-Regular",Menlo,monospace;font-size:12.5px;word-break:break-all}
+  .path i{font-style:normal;color:var(--faint)}
+  .val{max-width:320px;word-break:break-word}
+  .empty{color:var(--faint);font-style:italic}
+  .detail td{background:#f7f9fb;padding:16px}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+  .box{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:#fff}
+  .box .h{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;font-weight:700}
+  .quote{white-space:pre-wrap;font-family:Georgia,"Times New Roman",serif;font-size:13.5px;border-left:3px solid var(--blue-line);padding-left:12px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500;color:var(--ink)}
+  .chip:hover{border-color:var(--blue-line)}
+  .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .chip b{font-weight:700;margin-left:4px}
+  input[type=search],input[type=text],input[type=url],input[type=password],select{font:inherit;font-size:13.5px;padding:8px 12px;border:1px solid #c9d2dd;border-radius:4px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--blue-line);border-color:var(--blue)}
+  input[type=search]{min-width:280px}
+  .fam tr{cursor:pointer} .fam tr:hover td{background:#f6f9fd}
+  .mini{display:inline-block;width:84px;height:6px;background:var(--na-bg);border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:8px}
+  .mini div{height:100%;background:var(--green)}
+  .gitem{padding:16px 0;border-top:1px solid var(--line)}.gitem:first-child{border-top:0}.ghead{display:grid;grid-template-columns:100px 1fr 140px;gap:14px;align-items:start}.gcount{text-align:right;color:var(--muted);font-size:13px}.gcount b{color:var(--bad);font-size:18px}.gex{width:calc(100% - 114px);margin:10px 0 4px 114px;border-collapse:collapse;font-size:13px}.gex th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}.gex td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.gmore{margin-left:114px;font-size:13px}
+  .item{display:grid;grid-template-columns:100px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .item:first-child{border-top:0}
+  .checks{display:flex;flex-direction:column;gap:8px}
+  .checks div{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+  .checks .st{flex:none;width:52px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-align:center;border-radius:3px;padding:2px 0}
+  .checks .PASS{background:var(--ok-bg);color:var(--ok)} .checks .WARN{background:var(--rev-bg);color:var(--rev)} .checks .FAIL{background:var(--bad-bg);color:var(--bad)}
+  .check{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+  .check:first-child{border-top:0}
+  .vote{display:flex;gap:6px;flex-wrap:wrap}
+  .vote button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .vote button:hover{border-color:var(--blue-line)}
+  .vote button.y{background:var(--ok);border-color:var(--ok);color:#fff}
+  .vote button.n{background:var(--bad);border-color:var(--bad);color:#fff}
+  .vote button.u{background:var(--na);border-color:var(--na);color:#fff}
+  .note{width:100%;margin-top:8px;font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:4px}
+
+  /* dialog */
+  dialog{border:0;border-radius:8px;padding:0;width:min(560px,92vw);box-shadow:0 24px 64px rgba(0,20,50,.3)}
+  dialog::backdrop{background:rgba(0,26,56,.5)}
+  .dlg-h{background:var(--blue);color:#fff;padding:18px 24px}
+  .dlg-h h2{margin:0;font-size:17px;font-weight:600}
+  .dlg-h p{margin:4px 0 0;color:#dce9f7;font-size:12.5px}
+  .dlg-b{padding:20px 24px}
+  .dlg-b label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
+  .dlg-b label:first-child{margin-top:0}
+  .dlg-b input{width:100%}
+  .dlg-b .help{font-size:12px;color:var(--muted);margin-top:4px}
+  .dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--line);background:#f7f9fb}
+
+  /* footer */
+  footer{background:var(--blue-deep);color:#b9cbe0;font-size:12.5px}
+  footer .in{max-width:1240px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  footer img{height:20px;width:auto;opacity:.95}
+  footer .sp{flex:1}
+
+  @media print{.top,.hero,.actions,.tabs,.filters,.vote,.note,footer,.menu{display:none!important}.rtab{display:block!important}.twrap{max-height:none;box-shadow:none}body{background:#fff}main{padding:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><img src="data:image/png;base64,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" alt="Syngenta"><span class="div"></span><div class="app"><b>D2D Extraction Validator</b><span>Regulatory data extraction &middot; quality control</span></div></div>
+  <div class="spacer"></div>
+  <nav class="nav" id="nav">
+    <button data-view="new" class="on">New validation</button>
+    <button data-view="open">Open a report</button>
+  </nav>
+  <button class="iconbtn" id="settingsBtn" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+
+<section class="hero" id="hero"><div class="in">
+  <div class="eyebrow" id="heroEyebrow">Quality control</div>
+  <h1 id="heroTitle">Validate a D2D extraction</h1>
+  <p id="heroText">Every field of the D2D output is checked against the study PDF. The report lists what is correct, what is wrong and what a person should review.</p>
+  <div class="bar"></div>
+</div></section>
+
+<main id="main">
+  <!-- NEW VALIDATION -->
+  <section class="view on lift" id="view-new">
+    <div class="layout">
+      <div class="card pad">
+        <div class="sec-h"><span class="num">1</span><h2>Documents</h2><span class="sub">Drop files on a box or click to browse</span></div>
+        <div class="tiles">
+          <div class="tile" data-slot="pdf" data-accept=".pdf" data-title="Study PDF" data-tag="req" data-hint="The original study report (.pdf)"></div>
+          <div class="tile" data-slot="json" data-accept=".json" data-title="D2D output" data-tag="req" data-hint="The JSON produced by D2D from this PDF"></div>
+          <div class="tile" data-slot="schema" data-accept=".json,.txt,.md" data-title="Schema or prompt" data-tag="req" data-hint="The schema or prompt D2D used (.json, .txt, .md). Without it, fields with defined values or formats are judged by name only"></div>
+        </div>
+        <div class="sep"></div>
+        <div class="sec-h"><span class="num">2</span><h2>Options</h2></div>
+        <div class="opt-row">
+          <label class="switch"><input type="checkbox" id="optDetailed" checked><span></span></label>
+          <div><b>Check every field against the PDF</b><span class="small muted">Uses the language model configured in the validation service. Turn off to run only the fixed rules (faster, fewer checks).</span></div>
+        </div>
+        <div class="opt-row">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+          <div><b>Pages the text model cannot read</b><span class="small muted">Found automatically and read with OCR: scanned pages, unreadable text, and text inside photos or figures. All other pages are read as text.</span></div>
+        </div>
+        <div class="opt-row">
+          <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg></span>
+          <div><b>D2D output format</b><span class="small muted">Checked automatically. A file already laid out field by field is kept as it is; otherwise it is laid out one field per line and fields the schema defines but D2D left out are added as empty. No value is changed.</span></div>
+        </div>
+        <div id="newErr" class="msg err hide"></div>
+        <div class="sep"></div>
+        <div class="foot-row">
+          <span class="small muted" style="flex:1;min-width:240px">Files are sent only to the validation service set in Settings.</span>
+          <button class="btn primary" id="runBtn" disabled>Run validation <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <aside class="card pad aside">
+        <h3>How the check works</h3>
+        <ol class="steps-list">
+          <li><b>Read</b><span>The PDF is read page by page. Pages the text model cannot read (scans, unreadable text, text inside images) go through OCR.</span></li>
+          <li><b>Fixed rules</b><span>Same study, broken links, lost qualifiers, quotes on the cited page.</span></li>
+          <li><b>Field check</b><span>Each field is compared with the PDF. Every quote is verified in the PDF text before a field is accepted.</span></li>
+          <li><b>Report</b><span>One result for every field in the output, plus the D2D output in the correct format.</span></li>
+        </ol>
+        <div class="sep" style="margin:22px -28px 18px"></div>
+        <h3>Results</h3>
+        <ul class="legend-list">
+          <li><span class="pill p-correct">Correct</span>Matches the PDF</li>
+          <li><span class="pill p-defect">Defect</span>Does not match the PDF</li>
+          <li><span class="pill p-review">To review</span>A person should look</li>
+          <li><span class="pill p-na">Not applicable</span>Run information, not study data</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RUNNING -->
+  <section class="view lift" id="view-running">
+    <div class="run-grid">
+      <div class="card pad">
+        <div class="sec-h"><h2>Validation in progress</h2></div>
+        <ul class="vsteps">
+          <li id="st1"><span class="dot"></span><div><b>Upload</b><span class="small muted">Sending the files to the validation service</span></div></li>
+          <li id="st2"><span class="dot"></span><div><b>Validation</b><span class="small muted">Reading the PDF, running the rules and checking each field</span></div></li>
+          <li id="st3"><span class="dot"></span><div><b>Report</b><span class="small muted">Opens on this page when ready</span></div></li>
+        </ul>
+        <div class="progress" id="prog"><div></div></div>
+        <div id="runErr" class="msg err hide"></div>
+        <div class="foot-row" style="margin-top:18px"><span class="small muted" style="flex:1">Large studies can take several minutes. You can keep working in another tab.</span><button class="btn quiet" id="cancelBtn">Stop waiting</button></div>
+      </div>
+      <aside class="card pad">
+        <div class="eyebrow muted">Elapsed</div>
+        <div class="timer" id="timer">0:00</div>
+        <div class="sep" style="margin:18px -28px"></div>
+        <dl class="kv" id="runFiles"></dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="view lift" id="view-result">
+    <div class="card pad">
+      <div class="rhead">
+        <div class="meta">
+          <div class="eyebrow muted">Validation report</div>
+          <h1 id="rTitle">Study</h1>
+          <div class="filemeta" id="rFiles"></div>
+        </div>
+        <span class="decision" id="rDecision"></span>
+      </div>
+      <div class="sep" style="margin:20px -28px"></div>
+      <div class="actions">
+        <button class="btn primary" id="dlHtml"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download report</button>
+        <button class="btn" id="dlD2D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>D2D output (.json)</button>
+        <div class="menu" id="csvMenu"><button class="btn" id="csvBtn">Export <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="list">
+            <button data-csv="byfield">Results by field (.csv)<span>One row per template field: how many values were wrong, with examples</span></button>
+            <button data-csv="results">All values (.csv)<span>One row per extracted value, with result, PDF value and page</span></button>
+            <button data-csv="json">Full report (.json)<span>Can be opened again with Open a report</span></button>
+          </div>
+        </div>
+        <span class="spacer"></span>
+        <button class="btn quiet" id="againBtn">New validation</button>
+      </div>
+    </div>
+    <div id="rWarn"></div>
+    <div class="tabs" id="rTabs">
+      <button data-t="sum" class="on">Summary by field</button>
+      <button data-t="fields" id="tFields">Fields</button>
+      <button data-t="spot" id="tSpot">Spot check</button>
+    </div>
+    <div class="rtab on" id="r-sum"></div>
+    <div class="rtab" id="r-fields">
+      <div class="filters" id="chips"></div>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search field or value">
+        <select id="fFam"><option value="">All blocks</option></select>
+        <select id="fSev"><option value="">Any severity</option><option value="critical">Critical</option><option value="major">Major</option><option value="minor">Minor</option></select>
+        <span class="small muted" id="shown"></span>
+      </div>
+      <div class="twrap"><table>
+        <thead><tr><th style="width:130px">Result</th><th style="width:96px">Severity</th><th>Field</th><th>D2D value</th><th>PDF</th><th style="width:80px">Page</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div class="rtab" id="r-spot"></div>
+  </section>
+
+  <!-- OPEN -->
+  <section class="view lift" id="view-open">
+    <div class="card pad">
+      <div class="sec-h"><h2>Saved report</h2><span class="sub">Saved earlier with Export &rarr; Full report (.json)</span></div>
+      <div class="tiles" style="grid-template-columns:1fr">
+        <div class="tile" data-slot="report" data-accept=".json" data-title="Validation report" data-tag="req" data-hint="A report file (.json) exported from this page" style="min-height:120px"></div>
+      </div>
+      <div id="oErr" class="msg err hide"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="foot"><div class="in"><img src="data:image/png;base64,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" alt="Syngenta"><span>D2D Extraction Validator &middot; internal use</span><span class="sp"></span><span id="footNote">Files are processed only by the validation service set in Settings.</span></div></footer>
+
+<dialog id="settings"><form method="dialog">
+  <div class="dlg-h"><h2>Settings</h2><p>Saved in this browser only.</p></div>
+  <div class="dlg-b">
+    <label for="sStart">Validation service address</label>
+    <input type="url" id="sStart" placeholder="https://.../webhook/d2d-validate">
+    <label for="sStatus">Status address</label>
+    <input type="url" id="sStatus" placeholder="https://.../webhook/d2d-status">
+    <label for="sKey">Access key</label>
+    <input type="password" id="sKey" autocomplete="off">
+    <div class="help">Only if the service was set up to ask for one.</div>
+  </div>
+  <div class="dlg-f"><button class="btn quiet" value="cancel">Cancel</button><button class="btn primary" id="sSave" value="save">Save</button></div>
+</form></dialog>
+
+<script type="application/json" id="report-data">__REPORT_JSON__</script>
+<script>
+var CONFIG = {
+  startUrl: 'https://matheus-macedo1405.app.n8n.cloud/webhook/d2d-validate',          // address of the validation service (n8n webhook "d2d-validate", or the Python service later)
+  statusUrl: 'https://matheus-macedo1405.app.n8n.cloud/webhook/d2d-status',         // address of the status endpoint (n8n webhook "d2d-status")
+  pollSeconds: 60,       // each check of the result is one n8n execution: first after 20 s, then every 30 s for 2 minutes, then every pollSeconds
+  maxMinutes: 90
+};
+(function(){
+  var SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var $ = function(id){ return document.getElementById(id); };
+  var qa = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var pct = function(n, d){ return d ? Math.round(1000 * n / d) / 10 : 0; };
+  var store = { get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var ICON = {
+    pdf: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+    json: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>',
+    schema: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l5 5 9-10"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>',
+    alert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'
+  };
+  ICON.report = ICON.pdf;
+
+  // ---------- views and hero text
+  var HERO = {
+    'new': ['Quality control', 'Validate a D2D extraction', 'Every field of the D2D output is checked against the study PDF. The report lists what is correct, what is wrong and what a person should review.'],
+    running: ['Quality control', 'Validating', 'The validation service is checking the extraction. The report opens here when it is ready.'],
+    open: ['Tools', 'Open a saved report', 'Opens a report exported earlier from this page.']
+  };
+  function show(v){
+    qa('.view').forEach(function(s){ s.classList.toggle('on', s.id === 'view-' + v); });
+    qa('#nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-view') === v || (v === 'running' && b.getAttribute('data-view') === 'new')); });
+    document.body.classList.toggle('nohero', v === 'result');
+    var h = HERO[v]; if (h) { $('heroEyebrow').textContent = h[0]; $('heroTitle').textContent = h[1]; $('heroText').textContent = h[2]; }
+    window.scrollTo(0, 0);
+  }
+  qa('#nav button').forEach(function(b){ b.onclick = function(){ show(b.getAttribute('data-view')); }; });
+
+  // ---------- settings
+  function cfg(){ var s = store.get('d2dv:settings', {}); return { start: s.start || CONFIG.startUrl, status: s.status || CONFIG.statusUrl, key: s.key || '' }; }
+  function openSettings(){ var c = cfg(); $('sStart').value = c.start; $('sStatus').value = c.status; $('sKey').value = c.key; $('settings').showModal(); }
+  $('settingsBtn').onclick = openSettings;
+  $('sSave').onclick = function(){ store.set('d2dv:settings', { start: $('sStart').value.trim(), status: $('sStatus').value.trim(), key: $('sKey').value }); };
+
+  // ---------- messages
+  function msg(box, kind, html){ box.className = 'msg ' + kind; box.innerHTML = (kind === 'info' ? ICON.info : ICON.alert) + '<div>' + html + '</div>'; }
+  function hideMsg(box){ box.className = 'msg hide'; box.innerHTML = ''; }
+
+  // ---------- file tiles
+  var files = {};
+  function download(text, name, type){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type: type}));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function size(n){ return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  qa('.tile').forEach(function(d){
+    var slot = d.getAttribute('data-slot');
+    var input = document.createElement('input'); input.type = 'file'; input.accept = d.getAttribute('data-accept'); input.style.display = 'none';
+    d.parentNode.appendChild(input);
+    function empty(){
+      d.classList.remove('has');
+      d.innerHTML = '<div class="row"><span class="ico">' + ICON[slot] + '</span><div><div class="t">' + d.getAttribute('data-title') + '</div>' +
+        '<span class="tag ' + d.getAttribute('data-tag') + '">' + (d.getAttribute('data-tag') === 'req' ? 'Required' : 'Optional') + '</span></div></div>' +
+        '<div class="hint">' + d.getAttribute('data-hint') + '</div>';
+    }
+    function set(f){
+      if (!f) return;
+      var okExt = d.getAttribute('data-accept').split(',').some(function(e){ return f.name.toLowerCase().slice(-e.length) === e; });
+      if (!okExt) { alertIn(slot, 'This file type is not accepted here: ' + esc(f.name)); return; }
+      files[slot] = f; alertIn(slot, '');
+      d.classList.add('has');
+      d.innerHTML = '<div class="row"><span class="ico">' + ICON.ok + '</span><div><div class="t">' + d.getAttribute('data-title') + '</div><div class="meta">' + size(f.size) + '</div></div></div>' +
+        '<div class="fname">' + esc(f.name) + '</div><div class="acts"><button class="linkbtn" data-a="replace" type="button">Replace</button><button class="linkbtn" data-a="remove" type="button">Remove</button></div>';
+      d.querySelector('[data-a=replace]').onclick = function(e){ e.stopPropagation(); input.click(); };
+      d.querySelector('[data-a=remove]').onclick = function(e){ e.stopPropagation(); delete files[slot]; empty(); input.value = ''; changed(slot); };
+      changed(slot);
+    }
+    empty();
+    d.onclick = function(){ if (!d.classList.contains('has')) input.click(); };
+    input.onchange = function(){ set(input.files[0]); };
+    d.ondragover = function(e){ e.preventDefault(); d.classList.add('over'); };
+    d.ondragleave = function(){ d.classList.remove('over'); };
+    d.ondrop = function(e){ e.preventDefault(); d.classList.remove('over'); set(e.dataTransfer.files[0]); };
+  });
+  function alertIn(slot, text){
+    var box = slot === 'report' ? $('oErr') : $('newErr');
+    if (text) msg(box, 'err', text); else hideMsg(box);
+  }
+  function changed(slot){
+    if (slot === 'report') return loadReportFile();
+    $('runBtn').disabled = !(files.pdf && files.json && files.schema);
+  }
+
+  // ---------- run a validation
+  var poll = null, started = 0, jobId = null, clock = null;
+  function readText(f){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.onerror = rej; r.readAsText(f); }); }
+  function step(n, st){ var li = $('st' + n); li.classList.remove('done', 'active'); if (st) li.classList.add(st); li.querySelector('.dot').innerHTML = st === 'done' ? ICON.check : ''; }
+  function stopClock(){ clearInterval(poll); poll = null; clearInterval(clock); clock = null; $('prog').classList.add('hide'); }
+  function runError(html){ msg($('runErr'), 'err', html); stopClock(); qa('.vsteps li.active').forEach(function(li){ li.classList.remove('active'); }); $('nav').classList.remove('hide'); }
+  function headers(){ var k = cfg().key; return k ? { 'X-Access-Key': k } : {}; }
+  $('runBtn').onclick = function(){
+    var c = cfg();
+    if (!c.start || !c.status) { openSettings(); return; }
+    readText(files.json).then(function(t){
+      try { JSON.parse(t); } catch (e) { alertIn('json', 'The D2D output is not valid JSON: ' + esc(e.message)); return; }
+      var fd = new FormData();
+      fd.append('study_pdf', files.pdf, files.pdf.name);
+      fd.append('d2d_json', files.json, files.json.name);
+      if (files.schema) fd.append('d2d_schema', files.schema, 'schema__' + files.schema.name);
+      fd.append('run_ai_confirmation', $('optDetailed').checked ? 'Yes' : 'No');
+      $('runFiles').innerHTML = '<dt>PDF</dt><dd>' + esc(files.pdf.name) + '</dd><dt>D2D output</dt><dd>' + esc(files.json.name) + '</dd>' +
+        (files.schema ? '<dt>Schema</dt><dd>' + esc(files.schema.name) + '</dd>' : '') + '<dt>Field check</dt><dd>' + ($('optDetailed').checked ? 'On' : 'Off (rules only)') + '</dd>';
+      hideMsg($('runErr')); step(1, 'active'); step(2); step(3); $('prog').classList.remove('hide'); $('timer').textContent = '0:00';
+      show('running'); $('nav').classList.add('hide');
+      fetch(c.start, { method: 'POST', body: fd, headers: headers() })
+        .then(function(r){ if (!r.ok) throw new Error('The service answered ' + r.status + ' ' + r.statusText); return r.json(); })
+        .then(function(j){
+          jobId = j.job_id || (Array.isArray(j) && j[0] && j[0].job_id);
+          if (!jobId) throw new Error('The service did not return a job number.');
+          step(1, 'done'); step(2, 'active'); started = Date.now();
+          clock = setInterval(function(){ var s = Math.floor((Date.now() - started) / 1000); $('timer').textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }, 1000);
+          var next = function(){ var el = (Date.now() - started) / 1000; var d = el < 15 ? 20 : el < 120 ? 30 : (CONFIG.pollSeconds || 60); poll = setTimeout(function(){ if (poll === null) return; tick(); if (poll !== null) next(); }, d * 1000); };
+          next();
+        })
+        .catch(function(e){ runError('Could not send the files: ' + esc(e.message) + '<br>Check the service address in Settings and that the n8n workflow is published.'); });
+    });
+  };
+  function statusUrl(extra){ var s = cfg().status; return s + (s.indexOf('?') < 0 ? '?' : '&') + 'job=' + encodeURIComponent(jobId) + (extra || ''); }
+  function tick(){
+    var mins = (Date.now() - started) / 60000;
+    if (mins > (CONFIG.maxMinutes || 40)) return runError('No result after ' + CONFIG.maxMinutes + ' minutes. Check the executions list in n8n.');
+    fetch(statusUrl(), { headers: headers() })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (Array.isArray(j)) j = j[0] || {};
+        if (j.status === 'done' && j.report) {
+          stopClock(); step(2, 'done'); step(3, 'done'); $('nav').classList.remove('hide');
+          renderReport(typeof j.report === 'string' ? JSON.parse(j.report) : j.report);
+          fetch(statusUrl('&delete=1'), { headers: headers() }).catch(function(){});
+        } else if (j.status === 'error') runError('The validation stopped with an error: ' + esc(j.error || 'see the executions list in n8n'));
+        else if (j.status === 'unknown' && mins > 2) runError('The service does not know this job. It may have failed before starting: check the executions list in n8n.');
+      })
+      .catch(function(){ /* temporary network problem: try again at the next tick */ });
+  }
+  $('cancelBtn').onclick = function(){ stopClock(); $('nav').classList.remove('hide'); show('new'); };
+
+  // ---------- CSV helpers
+  function csv(rows, sep){
+    return '﻿' + rows.map(function(r){ return r.map(function(c){
+      var s = c === null || c === undefined ? '' : (typeof c === 'object' ? JSON.stringify(c) : String(c));
+      return (s.indexOf(sep) >= 0 || /["\r\n]/.test(s)) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(sep); }).join('\r\n');
+  }
+  var isPrim = function(v){ return v === null || typeof v !== 'object'; };
+  // ---------- open a saved report
+  function loadReportFile(){
+    if (!files.report) return;
+    readText(files.report).then(function(t){
+      var j; try { j = JSON.parse(t); } catch (e) { alertIn('report', 'Not valid JSON: ' + esc(e.message)); return; }
+      var r = Array.isArray(j) ? j[0] : j;
+      if (!r || !r.summary) { alertIn('report', 'This file is not a validation report.'); return; }
+      renderReport(r);
+    });
+  }
+
+  // ================= report =================
+  var R = null, fields = [], counts = {}, state = {}, scanSet = {};
+  var KIND = {confirmed_correct:'correct', confirmed_defect:'defect', needs_human_review:'review', not_applicable:'na'};
+  var LABEL = {correct:'Correct', defect:'Defect', review:'To review', na:'Not applicable'};
+  function fmt(v, max){
+    if (v === null || v === undefined || v === '') return '<span class="empty">(empty)</span>';
+    if (Array.isArray(v) && !v.length) return '<span class="empty">(empty list)</span>';
+    var s = typeof v === 'string' ? v : (Array.isArray(v) && v.every(isPrim) ? v.join('; ') : JSON.stringify(v));
+    if (max && s.length > max) s = s.slice(0, max) + '...';
+    return esc(s);
+  }
+  function pathHtml(p){ var parts = String(p).split('.'), last = parts.pop(); return '<span class="path">' + (parts.length ? '<i>' + esc(parts.join('.')) + '.</i>' : '') + '<b>' + esc(last) + '</b></span>'; }
+  function pill(k){ return '<span class="pill p-' + k + '">' + LABEL[k] + '</span>'; }
+  function sev(s){ return s && s !== 'none' && s !== 'review' ? '<span class="sev sev-' + s + '"><i></i>' + s + '</span>' : '<span class="faint">&ndash;</span>'; }
+  function pageHtml(p){ if (!p) return '<span class="faint">&ndash;</span>'; return esc(p) + (scanSet[Number(p)] ? '<span class="scan" title="Page read with OCR">OCR</span>' : ''); }
+  function niceType(k){ return ({missing_extraction:'Missing (empty but in the PDF)', incorrect_value:'Wrong value', incomplete_extraction:'Incomplete', wrong_mapping:'Wrong field or wrong item',
+    unsupported_value:'Not supported by the PDF', evidence_mismatch:'Quote or page wrong', conflicting_pdf_evidence:'PDF contradicts itself', broken_reference:'Broken link', structural_error:'Structure error',
+    not_in_allowed_values:'Not an allowed value', unverifiable:'Cannot verify'})[k] || String(k || '').replace(/_/g, ' '); }
+  function metric(v, l, s, cls){ return '<div class="card metric ' + (cls || '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; }
+  var rank = function(s){ return ({critical:0, major:1, minor:2})[s] !== undefined ? ({critical:0, major:1, minor:2})[s] : 3; };
+
+  function renderReport(report){
+    R = report; var S = R.summary || {}, f = R.files || {};
+    scanSet = {}; (S.pages_read_by_ocr || []).forEach(function(p){ scanSet[p] = true; });
+    var dec = S.decision || '-';
+    var dshort = /^PASS/.test(dec) ? 'PASS' : /^FAIL/.test(dec) ? 'FAIL' : /^NEEDS REVIEW/.test(dec) ? 'NEEDS REVIEW' : dec.split(' - ')[0];
+    $('rDecision').innerHTML = '<i></i>' + esc(dshort);
+    $('rDecision').title = dec;
+    $('rDecision').className = 'decision ' + (dshort === 'PASS' ? 'd-PASS' : dshort === 'FAIL' ? 'd-FAIL' : dshort === 'NEEDS REVIEW' ? 'd-REVIEW' : 'd-OTHER');
+    $('rTitle').textContent = String(f.pdf || 'Study').replace(/\.pdf$/i, '');
+    $('rFiles').innerHTML = '<span>D2D output <b>' + esc(f.d2d_json || '?') + '</b></span>' + (f.d2d_schema ? '<span>Schema <b>' + esc(f.d2d_schema) + '</b></span>' : '<span>No schema</span>') +
+      '<span>Generated <b>' + esc(String(R.generated_at || '').replace('T', ' ').slice(0, 16)) + ' UTC</b></span>';
+    var detail = {};
+    ['confirmed_defects', 'human_review_queue', 'confirmed_correct_fields', 'not_applicable_fields'].forEach(function(k){ (R[k] || []).forEach(function(d){ detail[d.field_path] = d; }); });
+    fields = (R.field_by_field || []).map(function(x, i){
+      var d = detail[x.field_path] || {};
+      return {i:i, path:x.field_path, fam:x.record_family || d.record_family || String(x.field_path).split(/[.\[]/)[0], kind:KIND[x.final_result] || 'review', sev:x.severity || d.severity || 'none',
+        by:x.checked_by || d.checked_by || '', d2d:x.d2d_value, pdf:d.pdf_value, page:d.pdf_page, quote:d.pdf_quote, verified:d.quote_verified,
+        why:d.explanation || d.reason || '', basis:d.decision_basis || d.basis || '', type:d.ai_status || ''};
+    });
+    var stage1Only = !fields.length;
+    if (stage1Only) (R.findings || []).forEach(function(x, i){
+      fields.push({i:i, path:x.field_path, fam:String(x.field_path).split(/[.\[]/)[0], kind:'defect', sev:x.severity || 'major', by:'rule', d2d:x.d2d_value, pdf:x.pdf_evidence, page:null, quote:x.pdf_evidence, verified:null, why:x.reason, basis:'Fixed rule', type:x.validation_status});
+    });
+    counts = {correct:0, defect:0, review:0, na:0}; fields.forEach(function(x){ counts[x.kind]++; });
+    state = {kind:'', q:'', fam:'', sev:'', open:{}};
+    var w = '';
+    if (dshort !== dec) w += '<div class="msg warn">' + ICON.alert + '<div>' + esc(dec) + '</div></div>';
+    if (stage1Only) w += '<div class="msg info">' + ICON.info + '<div>Only the fixed rules ran (the field check was off). The list shows the problems the rules found; other fields were not checked one by one.</div></div>';
+    if ((S.ai_errors || 0) > 0) w += '<div class="msg err">' + ICON.alert + '<div>The field check failed for ' + S.ai_errors + ' part(s) of the output. Those fields are in the review list.</div></div>';
+    var scans = S.pages_read_by_ocr || [];
+    var fo = R.formatted_output;
+    $('dlD2D').style.display = fo && fo.text ? '' : 'none';
+    if (fo) w += '<div class="msg ' + (fo.text ? 'info' : 'err') + '">' + (fo.text ? ICON.info : ICON.alert) + '<div><b>D2D output format:</b> ' +
+      (!fo.text ? 'could not be checked' + (fo.error ? ' (' + esc(fo.error) + ')' : '') + '.'
+        : fo.status === 'unchanged' ? 'already laid out field by field; kept exactly as received.'
+        : 'laid out one field per line' + (fo.fields_added_as_null && fo.fields_added_as_null.length ? '; ' + fo.fields_added_as_null.length + ' field' + (fo.fields_added_as_null.length === 1 ? '' : 's') + ' the schema defines added as empty' : '') + '. No value was changed.') +
+      (fo.text ? ' Download it with &ldquo;D2D output (.json)&rdquo;.' : '') + '</div></div>';
+    if (scans.length) w += '<div class="msg info">' + ICON.info + '<div>' + (scans.length > 1 ? 'Pages ' : 'Page ') + scans.join(', ') + (scans.length > 1 ? ' were' : ' was') + ' read with OCR (scan, unreadable text, or text inside a photo or figure). Small reading differences on these pages go to review instead of being counted as errors.</div></div>';
+    $('rWarn').innerHTML = w;
+    renderSummary(S, stage1Only); renderFieldsInit(); renderFields(); renderSpot();
+    $('tFields').textContent = 'Values (' + fields.length + ')';
+    openTab('sum');
+    show('result');
+  }
+  qa('#rTabs button').forEach(function(b){ b.onclick = function(){ openTab(b.getAttribute('data-t')); }; });
+  function openTab(t){ qa('#rTabs button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-t') === t); }); qa('.rtab').forEach(function(x){ x.classList.toggle('on', x.id === 'r-' + t); }); }
+
+  // ---- group the values by schema field (e.g. 49 observations share one field "biological_observations > response_unit")
+  var groups = [];
+  function buildGroups(){
+    var m = {}, order = [];
+    fields.forEach(function(x){
+      var key = String(x.path).replace(/\[[^\]]*\]/g, '[]');
+      if (!m[key]) { m[key] = {key:key, fam:x.fam, n:0, correct:0, defect:0, review:0, na:0, items:[]}; order.push(key); }
+      var g = m[key]; g.n++; g[x.kind]++; g.items.push(x);
+    });
+    groups = order.map(function(k){ var g = m[k]; g.status = g.defect ? 'defect' : g.review ? 'review' : g.correct ? 'correct' : 'na'; return g; });
+    (R.schema_fields_absent_from_output || []).forEach(function(k){
+      var key = String(k.field || k.path || k).replace(/\[[^\]]*\]/g, '[]');
+      if (!m[key]) { m[key] = {key:key, fam:key.split(/[.\[]/)[0], n:0, correct:0, defect:0, review:0, na:0, items:[], status:'absent'}; groups.push(m[key]); }
+    });
+  }
+  function gName(k){ var p = String(k).replace(/\[\]/g, '').split('.'); var last = p.pop(); return '<span class="path">' + (p.length ? '<i>' + esc(p.join(' › ')) + ' › </i>' : '') + '<b>' + esc(last) + '</b></span>'; }
+  function recOf(path){ var ids = []; String(path).replace(/\[([^\]]+)\]/g, function(_, id){ ids.push(id); }); return ids.join(' › ') || '–'; }
+  function cleanWhy(w){ return String(w || '').split(' | AI had said')[0]; }
+  function mainReason(items){ var c = {}, best = '', bn = 0; items.forEach(function(x){ var r = cleanWhy(x.why || niceType(x.type)).replace(/\b[A-Z]+-\d+\b/g, '…').replace(/\d+(\.\d+)?/g, '#'); c[r] = (c[r] || 0) + 1; if (c[r] > bn) { bn = c[r]; best = x; } }); return best ? cleanWhy(best.why || niceType(best.type)) : ''; }
+  var gOpen = {};
+  function renderSummary(S, stage1Only){
+    buildGroups();
+    var gc = {correct:0, defect:0, review:0, na:0, absent:0}; groups.forEach(function(g){ gc[g.status]++; });
+    var present = gc.correct + gc.defect + gc.review, crit = groups.filter(function(g){ return g.items.some(function(x){ return x.kind === 'defect' && x.sev === 'critical'; }); }).length;
+    var h = '<div class="msg info">' + ICON.info + '<div>The validator is an AI that checks another AI. It shows <b>where to look</b>; a person still confirms every error before acting on it.</div></div>';
+    h += '<div class="metrics">';
+    h += metric(groups.length, 'Fields', gc.correct + gc.defect + gc.review + gc.na + ' extracted · ' + gc.absent + ' not in output', '');
+    h += metric(pct(gc.correct, present) + '%', 'Fields all correct', gc.correct + ' of ' + present + ' extracted fields', 'm-ok');
+    h += metric(gc.defect, 'Fields with errors', crit ? crit + ' with a critical error' : 'extracted wrong at least once', 'm-bad');
+    h += metric(gc.review, 'Fields to review', 'a person should look', 'm-rev');
+    h += metric(gc.absent, 'Not in the output', 'defined in the schema, not extracted', 'm-na');
+    h += '</div>';
+    var seg = function(n, c){ return n ? '<div style="width:' + (100 * n / (groups.length || 1)) + '%;background:' + c + '"></div>' : ''; };
+    h += '<div class="card pad" style="margin-top:14px;padding:16px 20px"><div class="stack">' + seg(gc.correct, 'var(--green)') + seg(gc.defect, 'var(--bad)') + seg(gc.review, '#e39a2d') + seg(gc.absent + gc.na, '#c3ccd7') + '</div>' +
+      '<div class="legend"><span><i class="sq" style="background:var(--green)"></i>All correct ' + gc.correct + '</span><span><i class="sq" style="background:var(--bad)"></i>With errors ' + gc.defect + '</span><span><i class="sq" style="background:#e39a2d"></i>To review ' + gc.review + '</span><span><i class="sq" style="background:#c3ccd7"></i>Not in output / not applicable ' + (gc.absent + gc.na) + '</span></div>' +
+      '<div class="small muted" style="margin-top:8px">One field can hold many values (for example one per table row). Together the ' + (gc.correct + gc.defect + gc.review + gc.na) + ' extracted fields hold ' + fields.length + ' values; see them all in the Values tab.</div></div>';
+    var bad = groups.filter(function(g){ return g.status === 'defect'; }).sort(function(a, b){ return b.defect - a.defect; });
+    h += '<h2 class="plain">Fields extracted wrong (' + bad.length + ')</h2>';
+    if (bad.length) {
+      h += '<div class="card pad" style="padding:6px 24px">';
+      bad.forEach(function(g, gi){
+        var ex = g.items.filter(function(x){ return x.kind === 'defect'; }); var open = gOpen[g.key]; var show = open ? ex : ex.slice(0, 3);
+        var worst = ex.some(function(x){ return x.sev === 'critical'; }) ? 'critical' : ex.some(function(x){ return x.sev === 'major'; }) ? 'major' : 'minor';
+        h += '<div class="gitem"><div class="ghead"><div>' + sev(worst) + '</div><div>' + gName(g.key) + '<div style="margin-top:4px">' + esc(mainReason(ex)) + '</div></div><div class="gcount"><b>' + g.defect + '</b> of ' + g.n + ' wrong</div></div>' +
+          '<table class="gex"><thead><tr><th>Record</th><th>D2D extracted</th><th>PDF says</th><th>Page</th></tr></thead><tbody>' +
+          show.map(function(x){ return '<tr><td class="path">' + esc(recOf(x.path)) + '</td><td class="val">' + fmt(x.d2d, 90) + '</td><td class="val">' + ((x.pdf !== undefined && x.pdf !== null && x.pdf !== '') ? fmt(x.pdf, 110) : '<span class="faint">' + esc(cleanWhy(x.why)).slice(0, 110) + '</span>') + '</td><td>' + pageHtml(x.page) + '</td></tr>'; }).join('') + '</tbody></table>' +
+          (ex.length > 3 ? '<a href="#" class="gmore" data-k="' + esc(g.key) + '">' + (open ? 'Show fewer' : 'Show all ' + ex.length) + '</a>' : '') + '</div>';
+      });
+      h += '</div>';
+    } else h += '<div class="card pad muted">No field was extracted wrong.</div>';
+    var rev = groups.filter(function(g){ return g.status === 'review'; }).sort(function(a, b){ return b.review - a.review; });
+    if (rev.length) {
+      h += '<h2 class="plain">Fields to review (' + rev.length + ')</h2><div class="card pad" style="padding:6px 24px">';
+      rev.forEach(function(g){ var ex = g.items.filter(function(x){ return x.kind === 'review'; });
+        h += '<div class="gitem"><div class="ghead"><div><span class="pill p-review">review</span></div><div>' + gName(g.key) + '<div class="small muted" style="margin-top:4px">' + esc(mainReason(ex)) + '</div></div><div class="gcount"><b>' + g.review + '</b> of ' + g.n + '</div></div></div>'; });
+      h += '<div class="gitem" style="border:0"><a href="#" id="seeRev">Open the values to review</a></div></div>';
+    }
+    var abs = groups.filter(function(g){ return g.status === 'absent'; });
+    if (abs.length) {
+      var byB = {}; abs.forEach(function(g){ (byB[g.fam] = byB[g.fam] || []).push(g); });
+      h += '<h2 class="plain">Not in the output (' + abs.length + ')</h2><div class="card pad" style="padding:16px 24px"><div class="small muted" style="margin-bottom:10px">Defined in the schema but not extracted. Fine if the study does not report them; a problem if it does.</div>' +
+        Object.keys(byB).map(function(b){ return '<div style="margin:6px 0"><b class="path">' + esc(b) + '</b> <span class="muted small">(' + byB[b].length + ')</span> <span class="small faint">' + byB[b].map(function(g){ return esc(g.key.split('.').pop()); }).join(', ') + '</span></div>'; }).join('') + '</div>';
+    }
+    var fam = {};
+    fields.forEach(function(x){ var o = fam[x.fam] = fam[x.fam] || {n:0, correct:0, defect:0, review:0, na:0}; o.n++; o[x.kind]++; });
+    var types = S.defects_by_type || S.findings_by_status || {}; var tk = Object.keys(types).sort(function(a, b){ return types[b] - types[a]; });
+    var tmax = Math.max.apply(null, tk.map(function(k){ return types[k]; }).concat([1]));
+    h += '<div class="two"><div><h2 class="plain">By block of the output</h2><div class="twrap" style="max-height:none"><table class="fam"><thead><tr><th>Block</th><th class="num-c">Fields</th><th class="num-c">Defects</th><th class="num-c">Review</th><th>Correct</th></tr></thead><tbody>';
+    Object.keys(fam).forEach(function(k){
+      var o = fam[k], ap = o.correct + o.defect + o.review, p = pct(o.correct, ap);
+      h += '<tr data-fam="' + esc(k) + '"><td class="path"><b>' + esc(k) + '</b></td><td class="num-c">' + o.n + '</td><td class="num-c"' + (o.defect ? ' style="color:var(--bad);font-weight:700"' : '') + '>' + o.defect + '</td><td class="num-c">' + o.review + '</td><td>' + (ap ? '<span class="mini"><div style="width:' + p + '%"></div></span>' + p + '%' : '<span class="faint">&ndash;</span>') + '</td></tr>';
+    });
+    h += '</tbody></table></div></div><div><h2 class="plain">Defects by type</h2><div class="card pad" style="padding:14px 20px">' + (tk.length ? tk.map(function(k){
+      return '<div class="bar2"><span>' + esc(niceType(k)) + '</span><span class="t"><div style="width:' + (100 * types[k] / tmax) + '%"></div></span><b class="num-c">' + types[k] + '</b></div>'; }).join('') : '<span class="muted">None.</span>') + '</div>';
+    h += '<h2 class="plain">Input checks</h2><div class="card pad" style="padding:16px 20px"><div class="checks">' + (R.input_control || []).map(function(c){ return '<div><span class="st ' + esc(c.result) + '">' + esc(c.result) + '</span><span><b>' + esc(c.check === 'ocr' ? 'pages read with OCR' : String(c.check).replace(/_/g, ' ')) + '</b> &middot; ' + esc(c.detail) + '</span></div>'; }).join('') + '</div></div></div></div>';
+    $('r-sum').innerHTML = h;
+    qa('#r-sum .fam tr[data-fam]').forEach(function(tr){ tr.onclick = function(){ state.fam = tr.getAttribute('data-fam'); state.kind = ''; $('fFam').value = state.fam; openTab('fields'); renderFields(); }; });
+    qa('#r-sum .gmore').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); var k = a.getAttribute('data-k'); gOpen[k] = !gOpen[k]; renderSummary(S, stage1Only); }; });
+    if ($('seeRev')) $('seeRev').onclick = function(e){ e.preventDefault(); state.kind = 'review'; openTab('fields'); renderFields(); };
+  }
+
+  function renderFieldsInit(){
+    var fams = []; fields.forEach(function(x){ if (fams.indexOf(x.fam) < 0) fams.push(x.fam); });
+    $('fFam').innerHTML = '<option value="">All blocks</option>' + fams.map(function(k){ return '<option>' + esc(k) + '</option>'; }).join('');
+    $('q').value = ''; $('fSev').value = '';
+  }
+  $('q').oninput = function(){ state.q = this.value.toLowerCase(); renderFields(); };
+  $('fFam').onchange = function(){ state.fam = this.value; renderFields(); };
+  $('fSev').onchange = function(){ state.sev = this.value; renderFields(); };
+  function renderFields(){
+    var opts = [['', 'All', fields.length], ['defect', 'Defects', counts.defect], ['review', 'To review', counts.review], ['correct', 'Correct', counts.correct], ['na', 'Not applicable', counts.na]];
+    $('chips').innerHTML = opts.map(function(o){ return '<button class="chip' + (state.kind === o[0] ? ' on' : '') + '" data-k="' + o[0] + '">' + o[1] + '<b>' + o[2] + '</b></button>'; }).join('');
+    qa('#chips button').forEach(function(b){ b.onclick = function(){ state.kind = b.getAttribute('data-k'); renderFields(); }; });
+    var list = fields.filter(function(x){
+      if (state.kind && x.kind !== state.kind) return false;
+      if (state.fam && x.fam !== state.fam) return false;
+      if (state.sev && x.sev !== state.sev) return false;
+      if (state.q && (x.path + ' ' + JSON.stringify(x.d2d) + ' ' + JSON.stringify(x.pdf || '') + ' ' + (x.quote || '') + ' ' + x.why).toLowerCase().indexOf(state.q) < 0) return false;
+      return true;
+    });
+    $('shown').textContent = list.length + ' of ' + fields.length + ' fields - click a row for details';
+    var h = '';
+    list.forEach(function(x){
+      var pdf = x.kind === 'na' ? '<span class="faint">' + esc(x.why || 'Not checked against the PDF') + '</span>' : ((x.pdf !== undefined && x.pdf !== null && x.pdf !== '') ? fmt(x.pdf, 150) : (x.quote ? fmt(x.quote, 150) : '<span class="faint">&ndash;</span>'));
+      h += '<tr class="row" data-i="' + x.i + '"><td>' + pill(x.kind) + '</td><td>' + sev(x.sev) + '</td><td>' + pathHtml(x.path) + '</td><td class="val">' + fmt(x.d2d, 140) + '</td><td class="val">' + pdf + '</td><td>' + pageHtml(x.page) + '</td></tr>';
+      if (state.open[x.i]) h += detailRow(x);
+    });
+    $('rows').innerHTML = h || '<tr><td colspan="6" class="muted" style="padding:24px">No field matches these filters.</td></tr>';
+    qa('#rows tr.row').forEach(function(tr){ tr.onclick = function(){ var i = tr.getAttribute('data-i'); state.open[i] = !state.open[i]; renderFields(); }; });
+  }
+  function detailRow(x){
+    var h = '<tr class="detail"><td colspan="6"><div class="dgrid">';
+    h += '<div class="box"><div class="h">D2D extracted</div>' + fmt(x.d2d) + '</div>';
+    h += '<div class="box"><div class="h">PDF' + (x.page ? ' &middot; page ' + pageHtml(x.page) : '') + '</div>' + ((x.pdf !== undefined && x.pdf !== null && x.pdf !== '') ? fmt(x.pdf) : '<span class="faint">&ndash;</span>') + '</div>';
+    if (x.quote) h += '<div class="box" style="grid-column:1/-1"><div class="h">Quote from the PDF' + (x.verified === true ? ' &middot; <span style="color:var(--ok)">found in the PDF text</span>' : x.verified === false ? ' &middot; <span style="color:var(--bad)">not found in the PDF text</span>' : '') + '</div><div class="quote">' + esc(x.quote) + '</div></div>';
+    h += '<div class="box" style="grid-column:1/-1"><div class="h">Reason</div>' + (x.why ? esc(x.why) : '<span class="faint">&ndash;</span>') +
+      '<div class="small muted" style="margin-top:8px">' + (x.type ? 'Type: ' + esc(niceType(x.type)) + ' &middot; ' : '') + 'Checked by: ' + (x.by === 'ai' ? 'field check' : x.by === 'rule' ? 'fixed rule' : esc(x.by || '-')) + (x.basis ? ' &middot; ' + esc(x.basis) : '') + '</div>' +
+      '<div class="small faint path" style="margin-top:4px">' + esc(x.path) + '</div></div>';
+    return h + '</div></td></tr>';
+  }
+
+  // ---------- spot check
+  var marks = {}, STORE = '';
+  function renderSpot(){
+    STORE = 'd2dv:spot:' + (R.generated_at || '') + ':' + ((R.files || {}).d2d_json || '');
+    marks = store.get(STORE, {}) || {};
+    drawSpot();
+  }
+  function sample(pool, n, seed){
+    var a = pool.slice(), s = seed * 9301 + 49297;
+    for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a.slice(0, n);
+  }
+  function wilsonHigh(k, n){ if (!n) return 0; if (k === 0) return 1 - Math.pow(0.05, 1 / n); var z = 1.96, p = k / n, d = 1 + z * z / n; return Math.min(1, (p + z * z / (2 * n) + z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d); }
+  function drawSpot(){
+    var flagged = fields.filter(function(x){ return x.kind === 'defect' || x.kind === 'review'; });
+    var pool = fields.filter(function(x){ return x.kind === 'correct'; });
+    var size = Math.min(marks.__size || 20, pool.length), smp = sample(pool, size, marks.__seed || 1);
+    $('tSpot').textContent = 'Spot check (' + (flagged.length + size) + ')';
+    var v = function(x){ return (marks[x.path] || {}).v; };
+    var fd = flagged.filter(function(x){ return x.kind === 'defect'; });
+    var dReal = fd.filter(function(x){ return v(x) === 'Real error'; }).length, dFalse = fd.filter(function(x){ return v(x) === 'False alarm'; }).length;
+    var sBad = smp.filter(function(x){ return v(x) === 'Actually wrong'; }).length, sN = sBad + smp.filter(function(x){ return v(x) === 'Correct'; }).length;
+    var h = '<div class="msg info" style="margin-top:0">' + ICON.info + '<div><b>Checking the validator without reviewing every field.</b> Answer for each flagged field whether it is a real error or a false alarm, then check the random sample of fields marked correct: errors found there are errors the validator missed. Answers stay in this browser; download them to keep them.</div></div>';
+    h += '<div class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">';
+    h += metric(dReal + dFalse ? pct(dReal, dReal + dFalse) + '%' : '&ndash;', 'Defects confirmed', (dReal + dFalse) + ' of ' + fd.length + ' answered' + (dFalse ? ' &middot; ' + dFalse + ' false alarm(s)' : ''), 'm-ok');
+    if (sN) { var hi = wilsonHigh(sBad, sN); h += metric(pct(sBad, sN) + '%', 'Sample found wrong', sBad + ' of ' + sN + ' checked &middot; up to ' + Math.round(hi * 100) + '% likely', sBad ? 'm-bad' : 'm-ok'); h += metric('&asymp; ' + Math.round(sBad / sN * pool.length), 'Possibly missed', 'up to ' + Math.round(hi * pool.length) + ' of ' + pool.length + ' correct fields', 'm-rev'); }
+    else { h += metric('&ndash;', 'Sample found wrong', 'answer the sample below', ''); h += metric('&ndash;', 'Possibly missed', 'estimated from the sample', ''); }
+    h += '</div><h2 class="plain">1 &middot; Flagged by the validator (' + flagged.length + ')</h2><div class="card pad" style="padding:6px 24px">' +
+      (flagged.length ? flagged.map(function(x){ return item(x, x.kind === 'defect' ? ['Real error', 'False alarm'] : ['Real error', 'Actually correct']); }).join('') : '<p class="muted">Nothing was flagged.</p>') + '</div>';
+    h += '<h2 class="plain">2 &middot; Random sample of correct fields (' + smp.length + ' of ' + pool.length + ')</h2><div class="filters"><label class="small">Sample size&nbsp; <select id="spSize">' + [10, 20, 30, 50].map(function(n){ return '<option' + (n === (marks.__size || 20) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label><button class="btn sm" id="spNew">New sample</button><button class="btn sm" id="spDl">Download answers (.csv)</button><button class="btn sm quiet" id="spClear">Clear answers</button></div>';
+    h += '<div class="card pad" style="padding:6px 24px">' + (smp.length ? smp.map(function(x){ return item(x, ['Correct', 'Actually wrong']); }).join('') : '<p class="muted">No field was marked correct.</p>') + '</div>';
+    $('r-spot').innerHTML = h;
+    qa('#r-spot .vote button').forEach(function(b){ b.onclick = function(){ var p = b.getAttribute('data-p'), val = b.getAttribute('data-v'), m = marks[p] = marks[p] || {}; m.v = m.v === val ? '' : val; store.set(STORE, marks); var y = window.scrollY; drawSpot(); window.scrollTo(0, y); }; });
+    qa('#r-spot .note').forEach(function(t){ t.onchange = function(){ var p = t.getAttribute('data-p'); (marks[p] = marks[p] || {}).note = t.value; store.set(STORE, marks); }; });
+    $('spSize').onchange = function(){ marks.__size = +this.value; store.set(STORE, marks); drawSpot(); };
+    $('spNew').onclick = function(){ marks.__seed = Math.floor(Math.random() * 100000) + 2; store.set(STORE, marks); drawSpot(); };
+    $('spClear').onclick = function(){ marks = {__size: marks.__size, __seed: marks.__seed}; store.set(STORE, marks); drawSpot(); };
+    $('spDl').onclick = function(){
+      var rows = [['field', 'validator_result', 'severity', 'd2d_value', 'your_answer', 'your_note']];
+      fields.forEach(function(x){ var m = marks[x.path]; if (m && (m.v || m.note)) rows.push([x.path, LABEL[x.kind], x.sev, x.d2d, m.v || '', m.note || '']); });
+      download(csv(rows, ','), 'spot_check_answers.csv', 'text/csv');
+    };
+  }
+  function item(x, opts){
+    var m = marks[x.path] || {}, cls = {};
+    cls[opts[0]] = opts[0] === 'Real error' ? 'n' : 'y'; cls[opts[1]] = opts[0] === 'Real error' ? 'y' : 'n'; cls['Not sure'] = 'u';
+    return '<div class="check"><div>' + pill(x.kind) + ' ' + (x.kind === 'defect' ? sev(x.sev) + ' ' : '') + '<div style="margin-top:6px">' + pathHtml(x.path) + '</div>' +
+      '<div class="small" style="margin-top:4px">D2D ' + fmt(x.d2d, 200) + '</div>' +
+      (x.pdf || x.quote ? '<div class="small muted">PDF' + (x.page ? ' p.' + pageHtml(x.page) : '') + ' ' + fmt(x.pdf || x.quote, 200) + '</div>' : '') +
+      (x.why && x.kind !== 'correct' ? '<div class="small muted">Validator: ' + esc(x.why) + '</div>' : '') +
+      '<input class="note" data-p="' + esc(x.path) + '" placeholder="Note (optional)" value="' + esc(m.note || '') + '"></div>' +
+      '<div class="vote">' + opts.concat(['Not sure']).map(function(o){ return '<button data-p="' + esc(x.path) + '" data-v="' + esc(o) + '" class="' + (m.v === o ? cls[o] : '') + '">' + o + '</button>'; }).join('') + '</div></div>';
+  }
+
+  // ---------- exports
+  var base = function(){ return String(((R.files || {}).d2d_json) || 'd2d').replace(/\.json$/i, '') + '_validation'; };
+  $('csvBtn').onclick = function(e){ e.stopPropagation(); $('csvMenu').classList.toggle('open'); };
+  document.addEventListener('click', function(){ $('csvMenu').classList.remove('open'); });
+  qa('#csvMenu [data-csv]').forEach(function(b){ b.onclick = function(){
+    var k = b.getAttribute('data-csv'); $('csvMenu').classList.remove('open');
+    if (k === 'json') return download(JSON.stringify(R, null, 2), base() + '.json', 'application/json');
+    if (k === 'byfield') { var gr = [['field', 'result', 'values', 'wrong', 'to_review', 'correct', 'main_reason', 'examples_d2d_vs_pdf']];
+      groups.forEach(function(g){ var bad = g.items.filter(function(x){ return x.kind === 'defect'; }), rv = g.items.filter(function(x){ return x.kind === 'review'; });
+        gr.push([g.key.replace(/\[\]/g, ''), {defect:'Wrong', review:'To review', correct:'All correct', na:'Not applicable', absent:'Not in output'}[g.status], g.n, g.defect, g.review, g.correct, mainReason(bad.length ? bad : rv),
+          bad.slice(0, 3).map(function(x){ return recOf(x.path) + ': D2D ' + JSON.stringify(x.d2d) + ' / PDF ' + JSON.stringify(x.pdf === undefined ? null : x.pdf); }).join(' | ')]); });
+      return download(csv(gr, ','), base() + '_by_field.csv', 'text/csv'); }
+    var rows = [['field', 'd2d_value', 'result', 'severity', 'type', 'pdf_value', 'pdf_page', 'page_read_with_ocr', 'explanation', 'checked_by']];
+    fields.forEach(function(x){ rows.push([x.path, x.d2d, LABEL[x.kind], x.sev === 'none' ? '' : x.sev, x.type ? niceType(x.type) : '', x.pdf, x.page, x.page && scanSet[Number(x.page)] ? 'yes' : '', x.why, x.by === 'ai' ? 'field check' : x.by === 'rule' ? 'fixed rule' : x.by]); });
+    download(csv(rows, ','), base() + '.csv', 'text/csv');
+  }; });
+  $('dlHtml').onclick = function(){
+    var data = JSON.stringify(R).replace(/</g, '\\u003c');
+    var html = SRC.replace(/(<script[^>]*id="report-data"[^>]*>)([\s\S]*?)(<\/script>)/, function(m, a, b, c){ return a + data + c; });
+    download(html, base() + '.html', 'text/html');
+  };
+  $('dlD2D').onclick = function(){ var fo = R && R.formatted_output; if (fo && fo.text) download(fo.text, fo.file_name || 'd2d_output.json', 'application/json'); };
+  $('againBtn').onclick = function(){ show('new'); };
+
+  // ---------- page opened as a saved report
+  var embedded = $('report-data').textContent.trim();
+  if (embedded && embedded.indexOf('__REPORT' + '_JSON__') < 0) {
+    try { var rep = JSON.parse(embedded); rep = Array.isArray(rep) ? rep[0] : rep;
+      $('nav').classList.add('hide'); $('settingsBtn').classList.add('hide'); $('againBtn').classList.add('hide'); $('footNote').classList.add('hide');
+      renderReport(rep);
+    } catch (e) { }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+ "sispa": [
+  [
+   "ReferenceProtocol",
+   "OECD 203 instead of 202"
+  ],
+  [
+   "ExecutiveSummary",
+   "summary truncated to its first sentence"
+  ],
+  [
+   "Temperature",
+   "25 \u00b0C invented (PDF: 20.0-21.5)"
+  ],
+  [
+   "StudyDirector",
+   "null although Dr. A. Placeholder is named on page 1"
+  ]
+ ],
+ "iuclid_fish": [
+  [
+   "AdministrativeData.Endpoint",
+   "fish endpoint for a Daphnia study"
+  ],
+  [
+   "TestConditions.Hardness",
+   "250 mg/L invented"
+  ],
+  [
+   "EffectConcentrations[0].NominalMeasured",
+   "nominal; PDF: mean measured"
+  ],
+  [
+   "EffectConcentrations[1].EffectConc.lowerQualifier",
+   "'>' lost (>100)"
+  ],
+  [
+   "EffectConcentrations[1].EffectConc.unitOfMeasure",
+   "'mg/l' not an allowed value (rule)"
+  ],
+  [
+   "EffectConcentrations[1].RemarksOnResults",
+   "CI 'not determinable' not recorded"
+  ],
+  [
+   "Guideline[0].Guideline",
+   "value not in the fish picklist (rule)"
+  ]
+ ],
+ "generic_v3": [
+  [
+   "observations[R1-T1-OBS-1].value",
+   "Rep B is 4, not 3"
+  ],
+  [
+   "observations[R1-T9-OBS-2].treatment_id",
+   "R1-T9 does not exist (rule)"
+  ],
+  [
+   "observations[R1-T9-OBS-2].provenance.page",
+   "table is on page 6, not 5 (rule)"
+  ]
+ ],
+ "how_to_test": {
+  "sispa": "PDF + sispa_output_FICTITIOUS.json + schema WWRDD_SISPA_demo.json",
+  "iuclid_fish": "PDF + iuclid_fish_output_FICTITIOUS.json + schema ENDPOINT_STUDY_RECORD.ShortTermToxicityToFish (json)",
+  "generic_v3": "PDF + generic_v3_output_FICTITIOUS.json, no schema"
+ }
+}

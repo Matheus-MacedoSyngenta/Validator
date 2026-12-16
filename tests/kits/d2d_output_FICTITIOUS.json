@@ -1,0 +1,325 @@
+{
+  "metadata": {
+    "document_definition": "FICTITIOUS-validator-test.json",
+    "ocr_tool": "Textract",
+    "type_of_document": "FICTITIOUS_TEST"
+  },
+  "response": {
+    "study": {
+      "study_id": "STUDY-01",
+      "study_title": "FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna",
+      "contract_laboratory_name": "Exemplo Ecotox Laboratories Ltd.",
+      "contract_laboratory_report_number": "FX-2024-0117",
+      "guidelines": [
+        {
+          "guideline_id": "GL-01",
+          "guideline_category": "OECD",
+          "guideline_number": "202",
+          "guideline_literal": "OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+          "evidence_status": "Reported",
+          "pdf_page": "1",
+          "source_location": "Title page",
+          "exact_evidence": "Guideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)",
+          "source_representation": "narrative"
+        }
+      ],
+      "glp": {
+        "glp_reported": true,
+        "glp_classification": "GLP reported",
+        "evidence_status": "Reported",
+        "pdf_page": "1",
+        "source_location": "Statement of GLP Compliance",
+        "exact_evidence": "This study was conducted in compliance with the OECD Principles of Good Laboratory Practice",
+        "source_representation": "narrative"
+      },
+      "test_start_date_literal": "12 March 2024",
+      "test_end_date_literal": "14 March 2024",
+      "test_duration_numeric": 48,
+      "test_duration_unit": "Hours",
+      "test_exposure_regime": "STATIC",
+      "test_notes": null,
+      "evidence_status": "Reported",
+      "pdf_page": "1; 3",
+      "source_location": "Title page; Materials and Methods",
+      "exact_evidence": "Experimental start date: 12 March 2024\nTest design: static, 48 hours, no feeding.",
+      "source_representation": "narrative"
+    },
+    "organism_cohorts": [
+      {
+        "organism_cohort_id": "ORG-01",
+        "latin_name": "Daphnia magna",
+        "strain_clone": "DM-5",
+        "age_literal": "less than 24 hours",
+        "age_qualifier": "less than",
+        "age_unit": "hours",
+        "evidence_status": "Reported",
+        "pdf_page": "3",
+        "source_location": "Materials and Methods, Test organism",
+        "exact_evidence": "Test organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24 hours.",
+        "source_representation": "narrative"
+      }
+    ],
+    "conditions": [
+      {
+        "condition_id": "COND-01",
+        "condition_name": "temperature",
+        "condition_type": "observed",
+        "condition_value_literal": "20.0 - 21.5",
+        "condition_value_unit": "°C",
+        "evidence_status": "Reported",
+        "pdf_page": "3",
+        "source_location": "Table 1, End (48 h)",
+        "exact_evidence": "Temperature (°C) | 20.1 - 20.4 | 20.0 - 21.5",
+        "source_representation": "table"
+      },
+      {
+        "condition_id": "COND-02",
+        "condition_name": "pH",
+        "condition_type": "observed",
+        "condition_value_literal": "7.6 - 7.9",
+        "condition_value_unit": "pH units",
+        "evidence_status": "Reported",
+        "pdf_page": "3",
+        "source_location": "Table 1, End (48 h)",
+        "exact_evidence": "pH | 7.8 - 7.9 | 7.6 - 7.9",
+        "source_representation": "table"
+      },
+      {
+        "condition_id": "COND-03",
+        "condition_name": "hardness",
+        "condition_type": "observed",
+        "condition_value_numeric": 250,
+        "condition_value_literal": "250",
+        "condition_value_unit": "mg/L as CaCO3",
+        "evidence_status": "Reported",
+        "pdf_page": "3",
+        "source_location": "Materials and Methods, Dilution water",
+        "exact_evidence": "Total hardness was 250 mg/L as CaCO3.",
+        "source_representation": "narrative"
+      }
+    ],
+    "measured_concentrations": [
+      {
+        "measurement_id": "MC-01",
+        "treatment_group_id": "GRP-04",
+        "nominal_concentration_literal": "25",
+        "nominal_concentration_unit": "mg/L",
+        "determined_concentration_literal": "24.6",
+        "determined_concentration_unit": "mg/L",
+        "sample_timepoint_value": 0,
+        "sample_timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "4",
+        "source_location": "Table 2, 25 mg/L row, Measured 0 h",
+        "exact_evidence": "25 | 24.6 | 11.0 | 17.8 | 71",
+        "source_representation": "table"
+      },
+      {
+        "measurement_id": "MC-02",
+        "treatment_group_id": "GRP-04",
+        "nominal_concentration_literal": "25",
+        "nominal_concentration_unit": "mg/L",
+        "determined_concentration_literal": "24.6",
+        "determined_concentration_unit": "mg/L",
+        "sample_timepoint_value": 48,
+        "sample_timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "4",
+        "source_location": "Table 2, 25 mg/L row, Measured 48 h",
+        "exact_evidence": "25 | 24.6 | 11.0 | 17.8 | 71",
+        "source_representation": "table"
+      },
+      {
+        "measurement_id": "MC-03",
+        "treatment_group_id": "GRP-09",
+        "nominal_concentration_literal": "50",
+        "nominal_concentration_unit": "mg/L",
+        "determined_concentration_literal": "29.8",
+        "determined_concentration_unit": "mg/L",
+        "sample_timepoint_value": 48,
+        "sample_timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "4",
+        "source_location": "Table 2, 50 mg/L row, Measured 48 h",
+        "exact_evidence": "50 | 49.1 | 29.8 | 39.5 | 79",
+        "source_representation": "table"
+      }
+    ],
+    "treatment_groups": [
+      {
+        "treatment_group_id": "GRP-01",
+        "group_name": "Control",
+        "group_type": "negative control",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3",
+        "exact_evidence": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+        "source_representation": "table"
+      },
+      {
+        "treatment_group_id": "GRP-04",
+        "group_name": "25 mg/L",
+        "group_type": "treatment",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3",
+        "exact_evidence": "25 | 1 | 2 | 1 | 2 | 1/20 | 6/20 | 30",
+        "source_representation": "table"
+      },
+      {
+        "treatment_group_id": "GRP-05",
+        "group_name": "50 mg/L",
+        "group_type": "treatment",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3",
+        "exact_evidence": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+        "source_representation": "table"
+      }
+    ],
+    "biological_observations": [
+      {
+        "observation_id": "OBS-01",
+        "treatment_group_id": "GRP-05",
+        "replicate_id": "Rep A",
+        "response_name": "immobilisation",
+        "response_value_numeric": 3,
+        "response_unit": "individuals",
+        "timepoint_value": 48,
+        "timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3, 50 mg/L, Rep A",
+        "exact_evidence": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+        "source_representation": "table"
+      },
+      {
+        "observation_id": "OBS-02",
+        "treatment_group_id": "GRP-05",
+        "replicate_id": "Rep B",
+        "response_name": "immobilisation",
+        "response_value_numeric": 3,
+        "response_unit": "individuals",
+        "timepoint_value": 48,
+        "timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3, 50 mg/L, Rep B",
+        "exact_evidence": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+        "source_representation": "table"
+      },
+      {
+        "observation_id": "OBS-03",
+        "treatment_group_id": "GRP-01",
+        "replicate_id": "Not applicable",
+        "response_name": "immobilisation",
+        "response_value_numeric": 0,
+        "response_unit": "Percent",
+        "timepoint_value": 48,
+        "timepoint_unit": "Hours",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Table 3, Control, % (48 h)",
+        "exact_evidence": "Control | 0 | 0 | 0 | 0 | 0/20 | 0/20 | 0",
+        "source_representation": "table"
+      }
+    ],
+    "statistical_methods": [
+      {
+        "statistical_method_id": "STAT-01",
+        "purpose": "EC50 values",
+        "method_name": "moving average",
+        "evidence_status": "Reported",
+        "pdf_page": "3",
+        "source_location": "Materials and Methods, Statistical method",
+        "exact_evidence": "EC50 values were calculated by probit analysis",
+        "source_representation": "narrative"
+      }
+    ],
+    "derived_endpoints": [
+      {
+        "endpoint_id": "EP-01",
+        "endpoint_name": "EC50",
+        "result_numeric": 100,
+        "result_literal": "100",
+        "result_qualifier": null,
+        "result_unit": "mg/L",
+        "concentration_basis": "Nominal",
+        "lower_confidence_limit_literal": null,
+        "upper_confidence_limit_literal": null,
+        "interval_value": 24,
+        "interval_unit": "Hours",
+        "latin_name": "Daphnia magna",
+        "evidence_status": "Reported",
+        "pdf_page": "6",
+        "source_location": "Table 4, EC50 24 h row",
+        "exact_evidence": "EC50 | 24 h | >100 mg/L | not determinable | nominal",
+        "source_representation": "table"
+      },
+      {
+        "endpoint_id": "EP-02",
+        "endpoint_name": "EC50",
+        "result_numeric": 38.4,
+        "result_literal": "38.4",
+        "result_qualifier": null,
+        "result_unit": "mg/L",
+        "concentration_basis": "Nominal",
+        "lower_confidence_limit_literal": null,
+        "upper_confidence_limit_literal": null,
+        "interval_value": 48,
+        "interval_unit": "Hours",
+        "latin_name": "Daphnia magna",
+        "evidence_status": "Reported",
+        "pdf_page": "6",
+        "source_location": "Table 4, EC50 48 h row",
+        "exact_evidence": "EC50 | 48 h | 38.4 mg/L | 31.2 - 47.1 mg/L | mean measured",
+        "source_representation": "table"
+      },
+      {
+        "endpoint_id": "EP-03",
+        "endpoint_name": "NOEC",
+        "result_numeric": 25,
+        "result_literal": "25",
+        "result_qualifier": null,
+        "result_unit": "mg/L",
+        "concentration_basis": "nominal",
+        "interval_value": 48,
+        "interval_unit": "Hours",
+        "latin_name": "Daphnia magna",
+        "evidence_status": "Reported",
+        "pdf_page": "6",
+        "source_location": "Table 4, NOEC row",
+        "exact_evidence": "NOEC | 48 h | 12.5 mg/L (9.6 mg/L mean measured)",
+        "source_representation": "table"
+      }
+    ],
+    "validity_criteria": [
+      {
+        "validity_criterion_id": "VAL-01",
+        "criterion_name": "Control immobilisation",
+        "criterion_literal": "not more than 10%",
+        "observed_value_literal": "0%",
+        "fulfilment": "fulfilled",
+        "evidence_status": "Reported",
+        "pdf_page": "5",
+        "source_location": "Biological Results",
+        "exact_evidence": "The control immobilisation of 0% meets the validity criterion of the guideline (not more than 10%).",
+        "source_representation": "narrative"
+      }
+    ],
+    "conclusions": [
+      {
+        "conclusion_id": "CONCL-01",
+        "conclusion_type": "study conclusion",
+        "conclusion_text_literal": "Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.",
+        "evidence_status": "Reported",
+        "pdf_page": "6",
+        "source_location": "Conclusion",
+        "exact_evidence": "the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations",
+        "source_representation": "narrative"
+      }
+    ],
+    "unmapped_content": [],
+    "issues": []
+  }
+}

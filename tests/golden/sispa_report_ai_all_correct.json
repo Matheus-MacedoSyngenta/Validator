@@ -1,0 +1,375 @@
+{
+ "stage": "Final - Stage 1 rules + Stage 2 AI confirmation",
+ "generated_at": "2026-12-14T17:21:44.483Z",
+ "files": {
+  "pdf": "a.pdf",
+  "d2d_json": "b.json",
+  "d2d_schema": "sispa_schema.json"
+ },
+ "input_control": [
+  {
+   "check": "pdf_readable",
+   "result": "PASS",
+   "detail": "6 pages, 3590 characters of text."
+  },
+  {
+   "check": "json_structure",
+   "result": "PASS",
+   "detail": "Top-level blocks: StudyID, LaboratoryName, Date, ReferenceProtocol, ExecutiveSummary, Temperature, StudyPeriod, TestResultDescription, ObservedValue, StudyDirector"
+  },
+  {
+   "check": "same_study",
+   "result": "PASS",
+   "detail": "StudyID found in PDF"
+  }
+ ],
+ "summary": {
+  "decision": "NEEDS REVIEW",
+  "fields_in_d2d_output": 10,
+  "fields_with_final_verdict": 10,
+  "coverage_pct": 100,
+  "checked_by_ai": 10,
+  "checked_by_rules": 0,
+  "confirmed_correct": 1,
+  "confirmed_correct_pct": 10,
+  "of_which_empty_fields_accepted": 1,
+  "confirmed_defects": 0,
+  "confirmed_defects_pct": 0,
+  "needs_human_review": 9,
+  "needs_human_review_pct": 90,
+  "not_applicable": 0,
+  "not_applicable_pct": 0,
+  "correct_pct_of_applicable_fields": 10,
+  "defects_by_type": {},
+  "defects_by_severity": {},
+  "review_reasons": {
+   "AI says correct, but its supporting quote was not found in the PDF text": 9
+  },
+  "by_record_family": {
+   "StudyID": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "LaboratoryName": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "Date": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "ReferenceProtocol": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "ExecutiveSummary": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "Temperature": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "StudyPeriod": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "TestResultDescription": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "ObservedValue": {
+    "fields": 1,
+    "correct": 0,
+    "defects": 0,
+    "review": 1,
+    "not_applicable": 0,
+    "correct_pct": 0
+   },
+   "StudyDirector": {
+    "fields": 1,
+    "correct": 1,
+    "defects": 0,
+    "review": 0,
+    "not_applicable": 0,
+    "correct_pct": 100
+   }
+  },
+  "records_sent_to_ai": 1,
+  "schema_provided": "json_schema",
+  "output_fields_with_schema_definition": 10,
+  "schema_fields_absent_from_output": 0,
+  "units_with_truncated_pdf_context": 0,
+  "pages_read_by_ocr": [],
+  "ai_errors": 0,
+  "not_counted": "D2D run information (metadata block) is not counted. Schema fields that are absent from the output are listed separately and not counted."
+ },
+ "confirmed_defects": [],
+ "human_review_queue": [
+  {
+   "field_path": "StudyID",
+   "record_family": "StudyID",
+   "checked_by": "ai",
+   "d2d_value": "FX-2024-0117",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "LaboratoryName",
+   "record_family": "LaboratoryName",
+   "checked_by": "ai",
+   "d2d_value": "Exemplo Ecotox Laboratories Ltd.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "Date",
+   "record_family": "Date",
+   "checked_by": "ai",
+   "d2d_value": "14 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "ReferenceProtocol",
+   "record_family": "ReferenceProtocol",
+   "checked_by": "ai",
+   "d2d_value": "OECD Guideline for the Testing of Chemicals No. 203 (2019)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "ExecutiveSummary",
+   "record_family": "ExecutiveSummary",
+   "checked_by": "ai",
+   "d2d_value": "The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "Temperature",
+   "record_family": "Temperature",
+   "checked_by": "ai",
+   "d2d_value": "25 °C",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "StudyPeriod",
+   "record_family": "StudyPeriod",
+   "checked_by": "ai",
+   "d2d_value": "48 hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "TestResultDescription",
+   "record_family": "TestResultDescription",
+   "checked_by": "ai",
+   "d2d_value": "48-hour EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  },
+  {
+   "field_path": "ObservedValue",
+   "record_family": "ObservedValue",
+   "checked_by": "ai",
+   "d2d_value": "38.4 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "ai_status": "correct",
+   "pdf_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "quote_verified": null,
+   "explanation": "x",
+   "decision_basis": "AI says correct, but its supporting quote was not found in the PDF text"
+  }
+ ],
+ "not_applicable_fields": [],
+ "confirmed_correct_fields": [
+  {
+   "field_path": "StudyDirector",
+   "d2d_value": null,
+   "pdf_page": null,
+   "pdf_quote": "",
+   "basis": "Field is empty and the AI found nothing in the PDF for it (absence cannot be proven by a quote)"
+  }
+ ],
+ "field_by_field": [
+  {
+   "field_path": "StudyID",
+   "d2d_value": "FX-2024-0117",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "LaboratoryName",
+   "d2d_value": "Exemplo Ecotox Laboratories Ltd.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "Date",
+   "d2d_value": "14 March 2024",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "ReferenceProtocol",
+   "d2d_value": "OECD Guideline for the Testing of Chemicals No. 203 (2019)",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "ExecutiveSummary",
+   "d2d_value": "The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "Temperature",
+   "d2d_value": "25 °C",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "StudyPeriod",
+   "d2d_value": "48 hours",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "TestResultDescription",
+   "d2d_value": "48-hour EC50",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "ObservedValue",
+   "d2d_value": "38.4 mg/L",
+   "final_result": "needs_human_review",
+   "severity": "review",
+   "checked_by": "ai"
+  },
+  {
+   "field_path": "StudyDirector",
+   "d2d_value": null,
+   "final_result": "confirmed_correct",
+   "severity": "none",
+   "checked_by": "ai"
+  }
+ ],
+ "stage1_report": {
+  "decision": "PASS",
+  "records_checked": 0,
+  "records_with_issues": 0,
+  "records_without_rule_issues_pct": 0,
+  "findings_total": 0,
+  "findings_by_status": {},
+  "findings_by_severity": {},
+  "pages_read_by_ocr": [],
+  "pages_sent_to_ocr": {},
+  "quotes_on_scanned_pages_to_review": 0
+ },
+ "stage1_findings_not_matched_to_a_field": [],
+ "ai_verdicts_for_unknown_fields": [],
+ "schema_fields_absent_from_output": [],
+ "ai_errors": []
+}

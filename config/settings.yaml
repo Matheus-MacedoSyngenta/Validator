@@ -1,0 +1,30 @@
+portkey:
+  base_url: https://portkey.syngenta.com/v1
+models:
+  ocr: "@vertexai-aifoundry-global-001/gemini-3.5-flash"
+  validator: "@openai-aifoundry-swc-001/gpt-6.2-sol"
+  second_opinion: ""
+pairing:
+  filenames: [source_file, source_file_name, source_filename, file_name, filename]
+  identifiers: [study_title, report_number, contract_laboratory_report_number]
+parallel:
+  portkey_max: 80
+  successes_before_increase: 8
+  studies: 10
+  ai_calls_per_study: 8
+  ocr_pages: 8
+sample:
+  full_check_pct: 10
+budget:
+  max_usd_per_batch: 100  # Initial pilot cap in USD.
+ocr:
+  dpi: 200
+  pages_per_call: 3
+  min_chars: 60
+  image_area_pct: 40
+outputs:
+  weak_group_pct: 90
+  human_sample_pct: 10
+decision:
+  max_noncritical_issue_pct: 2
+  ocr_quote_match_pct: 92

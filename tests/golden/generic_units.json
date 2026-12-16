@@ -1,0 +1,797 @@
+[
+ {
+  "unit_index": 0,
+  "record_path": "(document level)",
+  "owner_path": "",
+  "record_family": "(document level)",
+  "record_json": "{\n  \"schema_version\": \"3.0\",\n  \"study_conclusion\": \"Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.\"\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "study_conclusion"
+  ],
+  "fields_list_text": "1. field: study_conclusion\n   value: \"Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.\"",
+  "n_fields_for_ai": 1,
+  "inventory": [
+   {
+    "field_path": "schema_version",
+    "owner": "",
+    "field": "schema_version",
+    "value": "3.0",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "study_conclusion",
+    "owner": "",
+    "field": "study_conclusion",
+    "value": "Under the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna was 38.4 mg/L based on mean measured concentrations.",
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   5,
+   6
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 5 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 5 of 6\n6. Biological Results\nTable 3. Immobilised daphnids per replicate at 48 hours (5 daphnids per replicate)\n Nominal (mg/L)\nRep A\nRep B\nRep C\nRep D\nTotal immobile (24 h)\nTotal immobile (48 h)\n% (48 h)\nControl\n0\n0\n0\n0\n0/20\n0/20\n0\n6.25\n0\n0\n0\n0\n0/20\n0/20\n0\n12.5\n0\n1\n0\n0\n0/20\n1/20\n5\n25\n1\n2\n1\n2\n1/20\n6/20\n30\n50\n3\n4\n3\n4\n4/20\n14/20\n70\n100\n5\n5\n4\n5\n8/20\n19/20\n95\nNo immobilisation or abnormal behaviour was observed in the control. The control immobilisation of\n0% meets the validity criterion of the guideline (not more than 10%).\n\n\n=== PDF PAGE 6 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 6 of 6\n7. Endpoints\nTable 4. Effect concentrations for FICTA-001 Technical\nEndpoint\nTime\nValue\n95% CI\nBasis\nEC50\n24 h\n>100 mg/L\nnot determinable\nnominal\nEC50\n48 h\n38.4 mg/L\n31.2 - 47.1 mg/L\nmean measured\nNOEC\n48 h\n12.5 mg/L (9.6 mg/L mean measured)\n-\nnominal / mean measured\n8. Conclusion\nUnder the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna\nwas 38.4 mg/L based on mean measured concentrations. The study met all validity criteria of\nOECD Guideline 202.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)",
+  "run_info": {
+   "aliases": {
+    "materials[0]": "materials[MATERIAL_1]",
+    "assays[0]": "assays[ASSAY_1]",
+    "assays[ASSAY_1].runs[0]": "assays[ASSAY_1].runs[R1]",
+    "assays[ASSAY_1].runs[R1].treatments[0]": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "assays[ASSAY_1].runs[R1].observations[0]": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "assays[ASSAY_1].runs[R1].observations[1]": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]"
+   },
+   "schema_provided": "none",
+   "schema_fields": 0,
+   "output_fields_with_definition": 0,
+   "schema_fields_absent_from_output": []
+  }
+ },
+ {
+  "unit_index": 1,
+  "record_path": "source_document",
+  "owner_path": "source_document",
+  "record_family": "source_document",
+  "record_json": "{\n  \"file_name\": \"study_FICTITIOUS_FICTA-001.pdf\",\n  \"document_id\": \"FX-2024-0117\",\n  \"document_type\": \"study_report\",\n  \"language\": \"en\",\n  \"page_count\": 6\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "file_name",
+   "document_id",
+   "document_type",
+   "language",
+   "page_count"
+  ],
+  "fields_list_text": "1. field: file_name\n   value: \"study_FICTITIOUS_FICTA-001.pdf\"\n2. field: document_id\n   value: \"FX-2024-0117\"\n3. field: document_type\n   value: \"study_report\"\n4. field: language\n   value: \"en\"\n5. field: page_count\n   value: 6",
+  "n_fields_for_ai": 5,
+  "inventory": [
+   {
+    "field_path": "source_document.file_name",
+    "owner": "source_document",
+    "field": "file_name",
+    "value": "study_FICTITIOUS_FICTA-001.pdf",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "source_document.document_id",
+    "owner": "source_document",
+    "field": "document_id",
+    "value": "FX-2024-0117",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "source_document.document_type",
+    "owner": "source_document",
+    "field": "document_type",
+    "value": "study_report",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "source_document.language",
+    "owner": "source_document",
+    "field": "language",
+    "value": "en",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "source_document.page_count",
+    "owner": "source_document",
+    "field": "page_count",
+    "value": 6,
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n\n\n=== PDF PAGE 3 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 3 of 6\n3. Materials and Methods\nTest organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24\nhours.\nTest design: static, 48 hours, no feeding. Test vessels: 100 mL glass beakers containing 50 mL test\nsolution. Photoperiod: 16 h light : 8 h dark.\nDilution water: reconstituted water (Elendt M7). Total hardness was not determined for this study.\nEndpoint: immobilisation, observed at 24 and 48 hours. Statistical method: EC50 values were\ncalculated by probit analysis; the NOEC was determined by Fisher's exact test (p = 0.05).\nTable 1. Water quality parameters\n Parameter\nStart (0 h)\nEnd (48 h)\nTemperature (°C)\n20.1 - 20.4\n20.0 - 21.5\npH\n7.8 - 7.9\n7.6 - 7.9\nDissolved oxygen (mg/L)\n8.6 - 8.8\n8.1 - 8.5\n4. Deviations from the Study Plan\nDeviation 1: Water temperature in one control replicate reached 21.5 °C at 48 hours, slightly above\nthe planned range of 20 ± 1 °C. This was considered not to have affected the outcome of the study.\n\n\n=== PDF PAGE 4 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 4 of 6\n5. Analytical Results\nTable 2. Measured concentrations of FICTA-001 (mg/L)\n Nominal (mg/L)\nMeasured 0 h\nMeasured 48 h\nMean measured\n% of nominal\nControl\n< LOQ\n< LOQ\nn.a.\nn.a.\n6.25\n6.10\n3.80\n4.95\n79\n12.5\n12.2\n7.0\n9.6\n77\n25\n24.6\n11.0\n17.8\n71\n50\n49.1\n29.8\n39.5\n79\n100\n98.7\n67.3\n83.0\n83\nLOQ = 0.05 mg/L. n.a. = not applicable.\n\n\n=== PDF PAGE 5 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 5 of 6\n6. Biological Results\nTable 3. Immobilised daphnids per replicate at 48 hours (5 daphnids per replicate)\n Nominal (mg/L)\nRep A\nRep B\nRep C\nRep D\nTotal immobile (24 h)\nTotal immobile (48 h)\n% (48 h)\nControl\n0\n0\n0\n0\n0/20\n0/20\n0\n6.25\n0\n0\n0\n0\n0/20\n0/20\n0\n12.5\n0\n1\n0\n0\n0/20\n1/20\n5\n25\n1\n2\n1\n2\n1/20\n6/20\n30\n50\n3\n4\n3\n4\n4/20\n14/20\n70\n100\n5\n5\n4\n5\n8/20\n19/20\n95\nNo immobilisation or abnormal behaviour was observed in the control. The control immobilisation of\n0% meets the validity criterion of the guideline (not more than 10%).\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 2,
+  "record_path": "study",
+  "owner_path": "study",
+  "record_family": "study",
+  "record_json": "{\n  \"study_id\": \"FX-2024-0117\",\n  \"title\": \"FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna\",\n  \"categories\": [\n    \"ecotoxicology\"\n  ],\n  \"objective\": null,\n  \"authors\": [\n    \"Dr. A. Placeholder\"\n  ]\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "study_id",
+   "title",
+   "categories",
+   "objective",
+   "authors"
+  ],
+  "fields_list_text": "1. field: study_id\n   value: \"FX-2024-0117\"\n2. field: title\n   value: \"FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna\"\n3. field: categories\n   value: [\"ecotoxicology\"]\n4. field: objective\n   value: null\n5. field: authors\n   value: [\"Dr. A. Placeholder\"]",
+  "n_fields_for_ai": 5,
+  "inventory": [
+   {
+    "field_path": "study.study_id",
+    "owner": "study",
+    "field": "study_id",
+    "value": "FX-2024-0117",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "study.title",
+    "owner": "study",
+    "field": "title",
+    "value": "FICTA-001 Technical (90% w/w): Acute Immobilisation Test with Daphnia magna",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "study.categories",
+    "owner": "study",
+    "field": "categories",
+    "value": [
+     "ecotoxicology"
+    ],
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "study.objective",
+    "owner": "study",
+    "field": "objective",
+    "value": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "study.authors",
+    "owner": "study",
+    "field": "authors",
+    "value": [
+     "Dr. A. Placeholder"
+    ],
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 3,
+  "record_path": "materials[MATERIAL_1]",
+  "owner_path": "materials[MATERIAL_1]",
+  "record_family": "materials",
+  "record_json": "{\n  \"material_id\": \"MATERIAL_1\",\n  \"name\": \"FICTA-001 Technical\",\n  \"role\": \"test_material\",\n  \"batch\": \"LOT-77B\",\n  \"composition\": \"purity 90.0% w/w\"\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "name",
+   "role",
+   "batch",
+   "composition"
+  ],
+  "fields_list_text": "1. field: name\n   value: \"FICTA-001 Technical\"\n2. field: role\n   value: \"test_material\"\n3. field: batch\n   value: \"LOT-77B\"\n4. field: composition\n   value: \"purity 90.0% w/w\"",
+  "n_fields_for_ai": 4,
+  "inventory": [
+   {
+    "field_path": "materials[MATERIAL_1].material_id",
+    "owner": "materials[MATERIAL_1]",
+    "field": "material_id",
+    "value": "MATERIAL_1",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "materials[MATERIAL_1].name",
+    "owner": "materials[MATERIAL_1]",
+    "field": "name",
+    "value": "FICTA-001 Technical",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "materials[MATERIAL_1].role",
+    "owner": "materials[MATERIAL_1]",
+    "field": "role",
+    "value": "test_material",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "materials[MATERIAL_1].batch",
+    "owner": "materials[MATERIAL_1]",
+    "field": "batch",
+    "value": "LOT-77B",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "materials[MATERIAL_1].composition",
+    "owner": "materials[MATERIAL_1]",
+    "field": "composition",
+    "value": "purity 90.0% w/w",
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 4,
+  "record_path": "assays[ASSAY_1]",
+  "owner_path": "assays[ASSAY_1]",
+  "record_family": "assays",
+  "record_json": "{\n  \"assay_id\": \"ASSAY_1\",\n  \"name\": \"Acute immobilisation test\",\n  \"assay_type\": \"laboratory\"\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "name",
+   "assay_type",
+   "system.target_organisms"
+  ],
+  "fields_list_text": "1. field: name\n   value: \"Acute immobilisation test\"\n2. field: assay_type\n   value: \"laboratory\"\n3. field: system.target_organisms\n   value: [\"Daphnia magna\"]",
+  "n_fields_for_ai": 3,
+  "inventory": [
+   {
+    "field_path": "assays[ASSAY_1].assay_id",
+    "owner": "assays[ASSAY_1]",
+    "field": "assay_id",
+    "value": "ASSAY_1",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].name",
+    "owner": "assays[ASSAY_1]",
+    "field": "name",
+    "value": "Acute immobilisation test",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].assay_type",
+    "owner": "assays[ASSAY_1]",
+    "field": "assay_type",
+    "value": "laboratory",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].system.target_organisms",
+    "owner": "assays[ASSAY_1]",
+    "field": "system.target_organisms",
+    "value": [
+     "Daphnia magna"
+    ],
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2,
+   3
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n\n\n=== PDF PAGE 3 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 3 of 6\n3. Materials and Methods\nTest organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24\nhours.\nTest design: static, 48 hours, no feeding. Test vessels: 100 mL glass beakers containing 50 mL test\nsolution. Photoperiod: 16 h light : 8 h dark.\nDilution water: reconstituted water (Elendt M7). Total hardness was not determined for this study.\nEndpoint: immobilisation, observed at 24 and 48 hours. Statistical method: EC50 values were\ncalculated by probit analysis; the NOEC was determined by Fisher's exact test (p = 0.05).\nTable 1. Water quality parameters\n Parameter\nStart (0 h)\nEnd (48 h)\nTemperature (°C)\n20.1 - 20.4\n20.0 - 21.5\npH\n7.8 - 7.9\n7.6 - 7.9\nDissolved oxygen (mg/L)\n8.6 - 8.8\n8.1 - 8.5\n4. Deviations from the Study Plan\nDeviation 1: Water temperature in one control replicate reached 21.5 °C at 48 hours, slightly above\nthe planned range of 20 ± 1 °C. This was considered not to have affected the outcome of the study.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 5,
+  "record_path": "assays[ASSAY_1].runs[R1]",
+  "owner_path": "assays[ASSAY_1].runs[R1]",
+  "record_family": "assays",
+  "record_json": "{\n  \"run_id\": \"R1\"\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "dates.start_date",
+   "dates.end_date",
+   "dates.date_text"
+  ],
+  "fields_list_text": "1. field: dates.start_date\n   value: \"2024-03-12\"\n2. field: dates.end_date\n   value: \"2024-03-14\"\n3. field: dates.date_text\n   value: \"Experimental start date: 12 March 2024\"",
+  "n_fields_for_ai": 3,
+  "inventory": [
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].run_id",
+    "owner": "assays[ASSAY_1].runs[R1]",
+    "field": "run_id",
+    "value": "R1",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].dates.start_date",
+    "owner": "assays[ASSAY_1].runs[R1]",
+    "field": "dates.start_date",
+    "value": "2024-03-12",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].dates.end_date",
+    "owner": "assays[ASSAY_1].runs[R1]",
+    "field": "dates.end_date",
+    "value": "2024-03-14",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].dates.date_text",
+    "owner": "assays[ASSAY_1].runs[R1]",
+    "field": "dates.date_text",
+    "value": "Experimental start date: 12 March 2024",
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 6,
+  "record_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+  "owner_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+  "record_family": "assays",
+  "record_json": "{\n  \"treatment_id\": \"R1-T1\",\n  \"label\": \"50 mg/L\",\n  \"role\": \"test\",\n  \"material_ids\": [\n    \"MATERIAL_1\"\n  ],\n  \"replicates\": 4\n}",
+  "linked_records_json": "{\n  \"MATERIAL_1\": {\n    \"material_id\": \"MATERIAL_1\",\n    \"name\": \"FICTA-001 Technical\",\n    \"role\": \"test_material\",\n    \"batch\": \"LOT-77B\",\n    \"composition\": \"purity 90.0% w/w\"\n  }\n}",
+  "fields_to_check": [
+   "label",
+   "role",
+   "material_ids",
+   "replicates"
+  ],
+  "fields_list_text": "1. field: label\n   value: \"50 mg/L\"\n2. field: role\n   value: \"test\"\n3. field: material_ids\n   value: [\"MATERIAL_1\"]\n4. field: replicates\n   value: 4",
+  "n_fields_for_ai": 4,
+  "inventory": [
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1].treatment_id",
+    "owner": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "field": "treatment_id",
+    "value": "R1-T1",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1].label",
+    "owner": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "field": "label",
+    "value": "50 mg/L",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1].role",
+    "owner": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "field": "role",
+    "value": "test",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1].material_ids",
+    "owner": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "field": "material_ids",
+    "value": [
+     "MATERIAL_1"
+    ],
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].treatments[R1-T1].replicates",
+    "owner": "assays[ASSAY_1].runs[R1].treatments[R1-T1]",
+    "field": "replicates",
+    "value": 4,
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n\n\n=== PDF PAGE 3 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 3 of 6\n3. Materials and Methods\nTest organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24\nhours.\nTest design: static, 48 hours, no feeding. Test vessels: 100 mL glass beakers containing 50 mL test\nsolution. Photoperiod: 16 h light : 8 h dark.\nDilution water: reconstituted water (Elendt M7). Total hardness was not determined for this study.\nEndpoint: immobilisation, observed at 24 and 48 hours. Statistical method: EC50 values were\ncalculated by probit analysis; the NOEC was determined by Fisher's exact test (p = 0.05).\nTable 1. Water quality parameters\n Parameter\nStart (0 h)\nEnd (48 h)\nTemperature (°C)\n20.1 - 20.4\n20.0 - 21.5\npH\n7.8 - 7.9\n7.6 - 7.9\nDissolved oxygen (mg/L)\n8.6 - 8.8\n8.1 - 8.5\n4. Deviations from the Study Plan\nDeviation 1: Water temperature in one control replicate reached 21.5 °C at 48 hours, slightly above\nthe planned range of 20 ± 1 °C. This was considered not to have affected the outcome of the study.\n\n\n=== PDF PAGE 4 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 4 of 6\n5. Analytical Results\nTable 2. Measured concentrations of FICTA-001 (mg/L)\n Nominal (mg/L)\nMeasured 0 h\nMeasured 48 h\nMean measured\n% of nominal\nControl\n< LOQ\n< LOQ\nn.a.\nn.a.\n6.25\n6.10\n3.80\n4.95\n79\n12.5\n12.2\n7.0\n9.6\n77\n25\n24.6\n11.0\n17.8\n71\n50\n49.1\n29.8\n39.5\n79\n100\n98.7\n67.3\n83.0\n83\nLOQ = 0.05 mg/L. n.a. = not applicable.\n\n\n=== PDF PAGE 5 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 5 of 6\n6. Biological Results\nTable 3. Immobilised daphnids per replicate at 48 hours (5 daphnids per replicate)\n Nominal (mg/L)\nRep A\nRep B\nRep C\nRep D\nTotal immobile (24 h)\nTotal immobile (48 h)\n% (48 h)\nControl\n0\n0\n0\n0\n0/20\n0/20\n0\n6.25\n0\n0\n0\n0\n0/20\n0/20\n0\n12.5\n0\n1\n0\n0\n0/20\n1/20\n5\n25\n1\n2\n1\n2\n1/20\n6/20\n30\n50\n3\n4\n3\n4\n4/20\n14/20\n70\n100\n5\n5\n4\n5\n8/20\n19/20\n95\nNo immobilisation or abnormal behaviour was observed in the control. The control immobilisation of\n0% meets the validity criterion of the guideline (not more than 10%).\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 7,
+  "record_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+  "owner_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+  "record_family": "assays",
+  "record_json": "{\n  \"observation_id\": \"R1-T1-OBS-1\",\n  \"treatment_id\": \"R1-T1\",\n  \"organism\": \"Daphnia magna\",\n  \"endpoint\": \"immobilisation, Rep B\",\n  \"timepoint\": \"48 h\",\n  \"value\": \"3\",\n  \"unit\": \"individuals\",\n  \"qualifier\": null\n}",
+  "linked_records_json": "{\n  \"R1-T1\": {\n    \"treatment_id\": \"R1-T1\",\n    \"label\": \"50 mg/L\",\n    \"role\": \"test\",\n    \"material_ids\": [\n      \"MATERIAL_1\"\n    ],\n    \"replicates\": 4\n  }\n}",
+  "fields_to_check": [
+   "treatment_id",
+   "organism",
+   "endpoint",
+   "timepoint",
+   "value",
+   "unit",
+   "qualifier",
+   "provenance.page",
+   "provenance.section",
+   "provenance.table_or_figure"
+  ],
+  "fields_list_text": "1. field: treatment_id\n   value: \"R1-T1\"\n2. field: organism\n   value: \"Daphnia magna\"\n3. field: endpoint\n   value: \"immobilisation, Rep B\"\n4. field: timepoint\n   value: \"48 h\"\n5. field: value\n   value: \"3\"\n6. field: unit\n   value: \"individuals\"\n7. field: qualifier\n   value: null\n8. field: provenance.page\n   value: 5\n9. field: provenance.section\n   value: \"6. Biological Results\"\n10. field: provenance.table_or_figure\n   value: \"Table 3\"",
+  "n_fields_for_ai": 10,
+  "inventory": [
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].observation_id",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "observation_id",
+    "value": "R1-T1-OBS-1",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].provenance.source_text",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "provenance.source_text",
+    "value": "50 | 3 | 4 | 3 | 4 | 4/20 | 14/20 | 70",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].treatment_id",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "treatment_id",
+    "value": "R1-T1",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].organism",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "organism",
+    "value": "Daphnia magna",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].endpoint",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "endpoint",
+    "value": "immobilisation, Rep B",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].timepoint",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "timepoint",
+    "value": "48 h",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].value",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "value",
+    "value": "3",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].unit",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "unit",
+    "value": "individuals",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].qualifier",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "qualifier",
+    "value": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].provenance.page",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "provenance.page",
+    "value": 5,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].provenance.section",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "provenance.section",
+    "value": "6. Biological Results",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1].provenance.table_or_figure",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T1-OBS-1]",
+    "field": "provenance.table_or_figure",
+    "value": "Table 3",
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   4,
+   5,
+   6
+  ],
+  "page_selection": "cited pages",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 4 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 4 of 6\n5. Analytical Results\nTable 2. Measured concentrations of FICTA-001 (mg/L)\n Nominal (mg/L)\nMeasured 0 h\nMeasured 48 h\nMean measured\n% of nominal\nControl\n< LOQ\n< LOQ\nn.a.\nn.a.\n6.25\n6.10\n3.80\n4.95\n79\n12.5\n12.2\n7.0\n9.6\n77\n25\n24.6\n11.0\n17.8\n71\n50\n49.1\n29.8\n39.5\n79\n100\n98.7\n67.3\n83.0\n83\nLOQ = 0.05 mg/L. n.a. = not applicable.\n\n\n=== PDF PAGE 5 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 5 of 6\n6. Biological Results\nTable 3. Immobilised daphnids per replicate at 48 hours (5 daphnids per replicate)\n Nominal (mg/L)\nRep A\nRep B\nRep C\nRep D\nTotal immobile (24 h)\nTotal immobile (48 h)\n% (48 h)\nControl\n0\n0\n0\n0\n0/20\n0/20\n0\n6.25\n0\n0\n0\n0\n0/20\n0/20\n0\n12.5\n0\n1\n0\n0\n0/20\n1/20\n5\n25\n1\n2\n1\n2\n1/20\n6/20\n30\n50\n3\n4\n3\n4\n4/20\n14/20\n70\n100\n5\n5\n4\n5\n8/20\n19/20\n95\nNo immobilisation or abnormal behaviour was observed in the control. The control immobilisation of\n0% meets the validity criterion of the guideline (not more than 10%).\n\n\n=== PDF PAGE 6 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 6 of 6\n7. Endpoints\nTable 4. Effect concentrations for FICTA-001 Technical\nEndpoint\nTime\nValue\n95% CI\nBasis\nEC50\n24 h\n>100 mg/L\nnot determinable\nnominal\nEC50\n48 h\n38.4 mg/L\n31.2 - 47.1 mg/L\nmean measured\nNOEC\n48 h\n12.5 mg/L (9.6 mg/L mean measured)\n-\nnominal / mean measured\n8. Conclusion\nUnder the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna\nwas 38.4 mg/L based on mean measured concentrations. The study met all validity criteria of\nOECD Guideline 202.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 8,
+  "record_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+  "owner_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+  "record_family": "assays",
+  "record_json": "{\n  \"observation_id\": \"R1-T9-OBS-2\",\n  \"treatment_id\": \"R1-T9\",\n  \"organism\": \"Daphnia magna\",\n  \"endpoint\": \"EC50\",\n  \"timepoint\": \"48 h\",\n  \"value\": \"38.4\",\n  \"unit\": \"mg/L\",\n  \"statistic\": \"probit\",\n  \"qualifier\": null\n}",
+  "linked_records_json": "{\n  \"R1-T9\": \"NOT FOUND in this output\"\n}",
+  "fields_to_check": [
+   "treatment_id",
+   "organism",
+   "endpoint",
+   "timepoint",
+   "value",
+   "unit",
+   "statistic",
+   "qualifier",
+   "provenance.page",
+   "provenance.section",
+   "provenance.table_or_figure"
+  ],
+  "fields_list_text": "1. field: treatment_id\n   value: \"R1-T9\"\n2. field: organism\n   value: \"Daphnia magna\"\n3. field: endpoint\n   value: \"EC50\"\n4. field: timepoint\n   value: \"48 h\"\n5. field: value\n   value: \"38.4\"\n6. field: unit\n   value: \"mg/L\"\n7. field: statistic\n   value: \"probit\"\n8. field: qualifier\n   value: null\n9. field: provenance.page\n   value: 5\n10. field: provenance.section\n   value: \"7. Endpoints\"\n11. field: provenance.table_or_figure\n   value: \"Table 4\"",
+  "n_fields_for_ai": 11,
+  "inventory": [
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].observation_id",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "observation_id",
+    "value": "R1-T9-OBS-2",
+    "own_id": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].provenance.source_text",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "provenance.source_text",
+    "value": "EC50 | 48 h | 38.4 mg/L | 31.2 - 47.1 mg/L | mean measured",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].treatment_id",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "treatment_id",
+    "value": "R1-T9",
+    "rule_findings": [
+     {
+      "validation_status": "broken_reference",
+      "severity": "major",
+      "reason": "\"R1-T9\" does not exist in this output."
+     }
+    ],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].organism",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "organism",
+    "value": "Daphnia magna",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].endpoint",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "endpoint",
+    "value": "EC50",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].timepoint",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "timepoint",
+    "value": "48 h",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].value",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "value",
+    "value": "38.4",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].unit",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "unit",
+    "value": "mg/L",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].statistic",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "statistic",
+    "value": "probit",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].qualifier",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "qualifier",
+    "value": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].provenance.page",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "provenance.page",
+    "value": 5,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].provenance.section",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "provenance.section",
+    "value": "7. Endpoints",
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2].provenance.table_or_figure",
+    "owner": "assays[ASSAY_1].runs[R1].observations[R1-T9-OBS-2]",
+    "field": "provenance.table_or_figure",
+    "value": "Table 4",
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   4,
+   5,
+   6
+  ],
+  "page_selection": "cited pages",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 4 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 4 of 6\n5. Analytical Results\nTable 2. Measured concentrations of FICTA-001 (mg/L)\n Nominal (mg/L)\nMeasured 0 h\nMeasured 48 h\nMean measured\n% of nominal\nControl\n< LOQ\n< LOQ\nn.a.\nn.a.\n6.25\n6.10\n3.80\n4.95\n79\n12.5\n12.2\n7.0\n9.6\n77\n25\n24.6\n11.0\n17.8\n71\n50\n49.1\n29.8\n39.5\n79\n100\n98.7\n67.3\n83.0\n83\nLOQ = 0.05 mg/L. n.a. = not applicable.\n\n\n=== PDF PAGE 5 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 5 of 6\n6. Biological Results\nTable 3. Immobilised daphnids per replicate at 48 hours (5 daphnids per replicate)\n Nominal (mg/L)\nRep A\nRep B\nRep C\nRep D\nTotal immobile (24 h)\nTotal immobile (48 h)\n% (48 h)\nControl\n0\n0\n0\n0\n0/20\n0/20\n0\n6.25\n0\n0\n0\n0\n0/20\n0/20\n0\n12.5\n0\n1\n0\n0\n0/20\n1/20\n5\n25\n1\n2\n1\n2\n1/20\n6/20\n30\n50\n3\n4\n3\n4\n4/20\n14/20\n70\n100\n5\n5\n4\n5\n8/20\n19/20\n95\nNo immobilisation or abnormal behaviour was observed in the control. The control immobilisation of\n0% meets the validity criterion of the guideline (not more than 10%).\n\n\n=== PDF PAGE 6 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 6 of 6\n7. Endpoints\nTable 4. Effect concentrations for FICTA-001 Technical\nEndpoint\nTime\nValue\n95% CI\nBasis\nEC50\n24 h\n>100 mg/L\nnot determinable\nnominal\nEC50\n48 h\n38.4 mg/L\n31.2 - 47.1 mg/L\nmean measured\nNOEC\n48 h\n12.5 mg/L (9.6 mg/L mean measured)\n-\nnominal / mean measured\n8. Conclusion\nUnder the conditions of this study, the 48-hour EC50 of FICTA-001 Technical to Daphnia magna\nwas 38.4 mg/L based on mean measured concentrations. The study met all validity criteria of\nOECD Guideline 202.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ },
+ {
+  "unit_index": 9,
+  "record_path": "extraction",
+  "owner_path": "extraction",
+  "record_family": "extraction",
+  "record_json": "{\n  \"extracted_at\": \"2026-12-03T00:00:00Z\",\n  \"extractor\": \"D2D\",\n  \"review_status\": \"unreviewed\",\n  \"canonical_rules_applied\": true,\n  \"known_issues\": []\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [],
+  "fields_list_text": "(none - return an empty field_verdicts list)",
+  "n_fields_for_ai": 0,
+  "inventory": [
+   {
+    "field_path": "extraction.extracted_at",
+    "owner": "extraction",
+    "field": "extracted_at",
+    "value": "2026-12-03T00:00:00Z",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "extraction.extractor",
+    "owner": "extraction",
+    "field": "extractor",
+    "value": "D2D",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "extraction.review_status",
+    "owner": "extraction",
+    "field": "review_status",
+    "value": "unreviewed",
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "extraction.canonical_rules_applied",
+    "owner": "extraction",
+    "field": "canonical_rules_applied",
+    "value": true,
+    "rule_findings": [],
+    "checked_by": "rule"
+   },
+   {
+    "field_path": "extraction.known_issues",
+    "owner": "extraction",
+    "field": "known_issues",
+    "value": [],
+    "rule_findings": [],
+    "checked_by": "rule"
+   }
+  ],
+  "pages_provided": [],
+  "page_selection": "no AI fields",
+  "context_truncated": false,
+  "page_context": "",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)"
+ }
+]

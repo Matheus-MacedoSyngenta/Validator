@@ -1,0 +1,861 @@
+{
+ "name": "D2D Validator \u2013 Stage 1 \u00b7 Rule-Based Checks",
+ "nodes": [
+  {
+   "parameters": {
+    "formTitle": "D2D Independent Validator",
+    "formDescription": "Upload ONE study PDF and the D2D JSON produced from that same PDF. Optionally add the D2D schema or prompt that produced the JSON: the validator then also checks each field against its definition and allowed values. Stage 1 checks the extraction with fixed rules. Choose Yes to add Stage 2 (AI confirmation).",
+    "formFields": {
+     "values": [
+      {
+       "fieldLabel": "Study PDF",
+       "fieldType": "file",
+       "fieldName": "study_pdf",
+       "multipleFiles": false,
+       "acceptFileTypes": ".pdf",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "D2D JSON output",
+       "fieldType": "file",
+       "fieldName": "d2d_json",
+       "multipleFiles": false,
+       "acceptFileTypes": ".json",
+       "requiredField": true
+      },
+      {
+       "fieldLabel": "D2D schema or prompt used for this output (optional, recommended)",
+       "fieldType": "file",
+       "fieldName": "d2d_schema",
+       "multipleFiles": false,
+       "acceptFileTypes": ".json,.txt,.md"
+      },
+      {
+       "fieldLabel": "Run AI confirmation (Stage 2)?",
+       "fieldType": "dropdown",
+       "fieldName": "run_ai_confirmation",
+       "fieldOptions": {
+        "values": [
+         {
+          "option": "Yes"
+         },
+         {
+          "option": "No"
+         }
+        ]
+       },
+       "requiredField": true
+      }
+     ]
+    },
+    "responseMode": "lastNode",
+    "options": {
+     "appendAttribution": false,
+     "buttonLabel": "Validate"
+    }
+   },
+   "id": "36518e06-227a-4949-ab82-3fcb3dd03e9e",
+   "name": "Upload Study and D2D Output",
+   "type": "n8n-nodes-base.formTrigger",
+   "typeVersion": 2.7,
+   "position": [
+    -96,
+    704
+   ],
+   "webhookId": "271dc6e5-d3f1-4bd9-8435-a4beb5f1ebdc"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Finds the uploaded files whatever the form or the web app named them: the study PDF, the D2D output (.json) and,\n// optionally, the D2D schema or prompt (.json / .txt / .md) that defines the fields.\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const bin = item.binary || {};\n  const files = {};\n  const jsons = [];\n  let schemaText = null, schemaName = null;\n  for (const [key, v] of Object.entries(bin)) {\n    const name = String(v.fileName || '').toLowerCase();\n    const type = String(v.mimeType || '').toLowerCase();\n    if (type.includes('pdf') || name.endsWith('.pdf')) { files.pdf = v; continue; }\n    const text = (await this.helpers.getBinaryDataBuffer(i, key)).toString('utf8');\n    if (/schema|prompt/i.test(key) || /^schema__/.test(name) || /\\.(txt|md)$/.test(name)) { schemaText = text; schemaName = String(v.fileName || '').replace(/^schema__/, ''); continue; }\n    jsons.push({ key, v, text });\n  }\n  // two JSON files and no clear name: the one that looks like a JSON Schema is the schema\n  if (jsons.length > 1 && !schemaText) {\n    const looksSchema = (t) => { try { const o = JSON.parse(t); return !!(o && (o.$schema || (o.type === 'object' && o.properties))); } catch (e) { return false; } };\n    const k = jsons.findIndex((j) => looksSchema(j.text));\n    if (k >= 0) { schemaText = jsons[k].text; schemaName = jsons[k].v.fileName; jsons.splice(k, 1); }\n  }\n  if (jsons.length) files.json = jsons[0].v;\n  if (!files.pdf) throw new Error('No PDF was uploaded. Please upload the study PDF.');\n  if (!files.json) throw new Error('No .json file was uploaded. Please upload the D2D output.');\n  const j = { ...((item.json || {}).body || {}), ...(item.json || {}) };   // form fields, or web-app fields (body)\n  const aiKey = Object.keys(j).find((k) => /ai.?confirmation/i.test(k));\n  out.push({\n    json: {\n      run_ai_confirmation: aiKey ? j[aiKey] : 'No',\n      pdf_file_name: files.pdf.fileName,\n      json_file_name: files.json.fileName,\n      d2d_schema_file: schemaName,\n      d2d_schema_text: schemaText,\n      d2d_text: jsons[0] ? jsons[0].text : null,     // the D2D output exactly as received (for the format check)\n      submitted_at: j.submittedAt || j.job_started_at || null,\n      job_id: j.job_id || null,                     // set only for requests from the web app\n    },\n    binary: files,\n  });\n}\nreturn out;\n"
+   },
+   "id": "a9ad8661-dff6-4a1e-81ab-cd7c7bd6242c",
+   "name": "Normalize Uploaded Files",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    384,
+    848
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "pdf",
+    "binaryPropertyName": "pdf",
+    "options": {
+     "joinPages": false,
+     "keepSource": "both"
+    }
+   },
+   "id": "3e2156cc-044d-4d05-89ac-4f9edb3cf941",
+   "name": "Read PDF Pages",
+   "type": "n8n-nodes-base.extractFromFile",
+   "typeVersion": 1.2,
+   "position": [
+    608,
+    768
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "combine",
+    "combineBy": "combineByPosition",
+    "options": {}
+   },
+   "id": "3e070808-826a-49e4-9e0d-a17a386c0c9a",
+   "name": "Combine PDF and JSON",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3.2,
+   "position": [
+    1616,
+    864
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "fromJson",
+    "binaryPropertyName": "json",
+    "destinationKey": "d2d",
+    "options": {}
+   },
+   "id": "92f3b738-c750-421e-8439-a3cc132c9ffb",
+   "name": "Read D2D JSON",
+   "type": "n8n-nodes-base.extractFromFile",
+   "typeVersion": 1.2,
+   "position": [
+    608,
+    992
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "/**\n * D2D Validator \u2014 Layer 0: rule-based checks (NO AI).\n * Input : d2d  = D2D output JSON ({metadata, response}) ; pages = array of page texts (index 0 = page 1)\n * Output: { findings: [...], records: [...] }  \u2014 one finding per problem, with field_path and reason.\n * Written as plain JavaScript so it can be pasted into an n8n Code node unchanged.\n */\n// ---------- tolerant text matching, used ONLY on pages read by OCR (scans can misread a few characters)\nconst squash = (t) => String(t ?? '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, '');\nconst OCR_MAP = { o: '0', l: '1', i: '1', s: '5', b: '8', z: '2', g: '9', q: '9' };\nconst ocrFold = (t) => squash(t).replace(/rn/g, 'm').replace(/[olisbzgq]/g, (c) => OCR_MAP[c]);\nfunction editDistance(a, b) {\n  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);\n  for (let i = 1; i <= a.length; i++) {\n    const cur = [i];\n    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));\n    prev = cur;\n  }\n  return prev[b.length];\n}\n// is `needle` (any text) inside `foldedPage` (ocrFold of the page), allowing ~12% misread characters?\nfunction nearIncludes(foldedPage, needle) {\n  const n = ocrFold(needle);\n  if (!n) return false;\n  if (foldedPage.includes(n)) return true;\n  if (n.length < 12) return false;\n  let hits = 0, grams = 0;\n  for (let k = 0; k + 4 <= n.length; k += 2) { grams++; if (foldedPage.includes(n.slice(k, k + 4))) hits++; }\n  if (hits < grams * 0.5) return false;\n  const maxD = Math.floor(n.length * 0.12);\n  let col = Array.from({ length: n.length + 1 }, (_, j) => j);\n  for (let i = 0; i < foldedPage.length; i++) {\n    const nxt = [0], c = foldedPage[i];\n    for (let j = 1; j <= n.length; j++) nxt[j] = Math.min(col[j] + 1, nxt[j - 1] + 1, col[j - 1] + (n[j - 1] === c ? 0 : 1));\n    if (nxt[n.length] <= maxD) return true;\n    col = nxt;\n  }\n  return false;\n}\n// could the difference between two readings of the same text be an OCR misread? (38.4 vs 384, 0 vs O, 1 vs l)\nfunction ocrExplainable(a, b) {\n  const show = (v) => (Array.isArray(v) ? v.join(' ') : v);\n  const x = ocrFold(show(a)), y = ocrFold(show(b));\n  if (!x || !y) return false;\n  if (x === y) return true;\n  const len = Math.max(x.length, y.length);\n  return len >= 15 && editDistance(x, y) <= Math.floor(len * 0.1);\n}\n\n// page citations: '21' -> [21]; '42 of 60' -> [42]; '13-15' -> [13, 14, 15]; '1 and 29' -> [1, 29]\nfunction citedPages(v) {\n  const out = [];\n  const s = String(v ?? '').replace(/\\s*(of|\\/)\\s*\\d+\\s*(pages?)?/gi, '');\n  for (const part of s.split(/[;,&]|\\band\\b/i)) {\n    const m = part.match(/(\\d+)\\s*(?:[\u2013-]|to)\\s*(\\d+)/i);\n    if (m) { for (let p = +m[1]; p <= +m[2] && p - m[1] < 30; p++) out.push(p); continue; }\n    const n = part.match(/\\d+/);\n    if (n) out.push(+n[0]);\n  }\n  return out;\n}\n\nfunction runRuleChecks(d2d, pages, ocrPages = [], uncertainPages = null) {\n  const R = d2d.response || d2d;\n  const findings = [];\n  const records = [];\n  const add = (field_path, status, severity, reason, extra = {}) =>\n    findings.push({ field_path, validation_status: status, severity, check: 'rule_based', reason, ...extra });\n\n  const EVIDENCE_VOCAB = ['Reported', 'Not reported', 'Not applicable', 'Unreadable / needs review', 'Conflicting evidence'];\n  const SENTINELS = ['Not applicable', 'Not reported', 'Composite'];\n  const QUAL_CHARS = ['>', '<', '\u2265', '\u2264'];\n  const norm = (t) => String(t ?? '').replace(/\\s+/g, ' ').trim().toLowerCase();\n  const pageTexts = pages.map(norm);\n  const N = pages.length;\n  const ocrSet = new Set(ocrPages);\n  const uncertainSet = new Set(uncertainPages || ocrPages);   // pages where a missing quote may be a reading problem\n  const unreadSet = new Set([...uncertainSet].filter((p) => !ocrSet.has(p)));   // pages that should have been read by OCR but were not\n  const folded = pages.map((t, i) => (ocrSet.has(i + 1) ? ocrFold(t) : null));\n  const pageHas = (p, pc) => (pageTexts[p - 1] || '').includes(pc) || (ocrSet.has(p) && nearIncludes(folded[p - 1], pc));\n  const ocrUnverified = [];\n\n  // ---------- 1. Collect every record that carries evidence (any depth)\n  function walk(obj, path) {\n    if (Array.isArray(obj)) {\n      obj.forEach((v, i) => {\n        const k0 = v && typeof v === 'object' ? Object.keys(v)[0] : null;   // record's own ID, e.g. EP-01\n        const label = k0 && k0.endsWith('_id') && typeof v[k0] === 'string' ? v[k0] : i;\n        walk(v, `${path}[${label}]`);\n      });\n      return;\n    }\n    if (obj && typeof obj === 'object') {\n      if ('evidence_status' in obj || 'exact_evidence' in obj) records.push({ path, obj });\n      for (const [k, v] of Object.entries(obj)) walk(v, path ? `${path}.${k}` : k);\n    }\n  }\n  walk(R, '');\n\n  // ---------- 2. Parent IDs (namespaces) and duplicates\n  const PARENTS = {\n    material_id: ['materials', 'material_id'], test_activity_id: ['test_activities', 'test_activity_id'],\n    organism_cohort_id: ['organism_cohorts', 'organism_cohort_id'], treatment_group_id: ['treatment_groups', 'treatment_group_id'],\n    replicate_id: ['replicates', 'replicate_id'], analytical_method_id: ['analytical_methods', 'analytical_method_id'],\n    statistical_method_id: ['statistical_methods', 'statistical_method_id'], object_id: ['document_objects', 'object_id'],\n  };\n  const parentIds = {};\n  for (const [rel, [list, key]] of Object.entries(PARENTS)) {\n    const ids = (R[list] || []).map((x) => x[key]);\n    parentIds[rel] = new Set(ids);\n    const seen = new Set();\n    ids.forEach((id, i) => { if (seen.has(id)) add(`${list}[${i}].${key}`, 'structural_error', 'major', `Duplicate ID ${id} in ${list}.`); seen.add(id); });\n  }\n  const endpointIds = new Set((R.derived_endpoints || []).map((x) => x.endpoint_id));\n\n  // ---------- 3. Per-record checks\n  let brokenRefs = 0;\n  for (const { path, obj } of records) {\n    // 3a. closed vocabulary\n    if (obj.evidence_status !== undefined && !EVIDENCE_VOCAB.includes(obj.evidence_status))\n      add(`${path}.evidence_status`, 'structural_error', 'minor', `Value \"${obj.evidence_status}\" is outside the closed vocabulary.`);\n\n    // 3b. referential integrity (skip the parent's own key)\n    for (const rel of Object.keys(PARENTS)) {\n      if (!(rel in obj)) continue;\n      const v = obj[rel];\n      const [list, key] = PARENTS[rel];\n      if (path.startsWith(list + '[') && path.split('.').length === 1 && rel === key) continue;\n      // 3b'. empty link where only ONE parent exists: the link is known, so empty / \"Not reported\" is a missing link\n      if ((v === null || v === undefined || v === '' || v === 'Not reported') && parentIds[rel].size === 1) {\n        const only = [...parentIds[rel]][0];\n        add(`${path}.${rel}`, 'missing_link', 'major', `Link is ${v === 'Not reported' ? '\"Not reported\"' : 'empty'}, but ${list} has exactly one record (${only}), so the link is known: it belongs to ${only}, or its own parent record is missing from ${list}.`);\n        continue;\n      }\n      if (v === null || v === undefined || SENTINELS.includes(v)) continue;\n      if (!parentIds[rel].has(v)) { brokenRefs++; add(`${path}.${rel}`, 'broken_reference', 'major', `\"${v}\" does not exist in ${list}.`); }\n    }\n    if (obj.related_endpoint_ids) String(obj.related_endpoint_ids).split(';').map((s) => s.trim()).filter(Boolean)\n      .forEach((id) => { if (!endpointIds.has(id)) { brokenRefs++; add(`${path}.related_endpoint_ids`, 'broken_reference', 'major', `\"${id}\" does not exist in derived_endpoints.`); } });\n\n    // 3c. literal / qualifier / numeric consistency (fields named X_literal, X_qualifier, X_numeric)\n    for (const k of Object.keys(obj)) {\n      if (!k.endsWith('_literal')) continue;\n      const base = k.slice(0, -'_literal'.length);\n      const lit = obj[k];\n      if (typeof lit !== 'string' || !lit.trim()) continue;\n      const qual = obj[`${base}_qualifier`];\n      const num = obj[`${base}_numeric`];\n      const litQual = QUAL_CHARS.find((q) => lit.trim().startsWith(q));\n      if (litQual && num !== undefined && num !== null)\n        add(`${path}.${base}_numeric`, 'incorrect_value', 'major', `Literal \"${lit}\" is qualified, so the numeric field must be empty (found ${num}).`);\n      const flat = (t) => String(t ?? '').replace(/\\s+/g, '');\n      const qualOk = qual !== undefined && qual !== null && flat(qual).startsWith(litQual) && flat(lit).startsWith(flat(qual));   // '<' or '<LOQ' for '< LOQ'\n      if (litQual && qual !== undefined && !qualOk)\n        add(`${path}.${base}_qualifier`, 'incomplete_extraction', 'critical', `Literal \"${lit}\" has qualifier \"${litQual}\" but the qualifier field is \"${qual}\".`);\n      // qualifier lost: the evidence shows a symbol right before the number, the literal does not\n      if (!litQual && obj.exact_evidence && /^[0-9.]+$/.test(lit.trim())) {\n        const esc = lit.trim().replace('.', '\\\\.');\n        const m = String(obj.exact_evidence).match(new RegExp(`([><\u2265\u2264])\\\\s*${esc}(?![0-9])`));\n        if (m) add(`${path}.${base}_qualifier`, 'incomplete_extraction', 'critical',\n          `Evidence shows \"${m[1]}${lit}\" but the extracted value has no qualifier.`, { d2d_value: lit, pdf_evidence: obj.exact_evidence });\n      }\n    }\n\n    // 3d. evidence existence on the cited page (piece by piece, so table rows work)\n    if (obj.evidence_status === 'Reported') {\n      if (!obj.exact_evidence || !obj.pdf_page) { add(path, 'unsupported_value', 'major', 'Status is Reported but page or quote is missing.'); continue; }\n      const cited = citedPages(obj.pdf_page);\n      const bad = cited.filter((p) => p < 1 || p > N);\n      if (bad.length) add(`${path}.pdf_page`, 'evidence_mismatch', 'major', `Cited page(s) ${bad.join(', ')} do not exist (document has ${N} pages).`);\n      const pieces = String(obj.exact_evidence).split(/\\||\\n/).map(norm).filter((p) => p.length > 0);\n      const onPages = (pgs) => pieces.filter((pc) => !pgs.some((p) => pageHas(p, pc)));\n      const missing = onPages(cited.filter((p) => p >= 1 && p <= N));\n      if (missing.length) {\n        const elsewhere = [];\n        for (let p = 1; p <= N; p++) if (onPages([p]).length === 0) elsewhere.push(p);\n        const distinctive = squash(pieces.join(' ')).length >= 20 && elsewhere.length <= 3;   // short or common text (\"0.43\", \"Negative Control | A | 10\") is found on many pages by chance\n        if (cited.some((p) => unreadSet.has(p))) ocrUnverified.push(path);   // the cited page could not be read at all: the citation cannot be checked\n        else if (elsewhere.length && distinctive) add(`${path}.pdf_page`, 'evidence_mismatch', 'major',\n          `Quote not on cited page ${obj.pdf_page}; found on page ${elsewhere.join(', ')}.`, { pdf_evidence: obj.exact_evidence });\n        else if (cited.some((p) => uncertainSet.has(p)) || (!cited.length && uncertainSet.size)) ocrUnverified.push(path);   // page read by OCR: the quote may be a reading difference\n        else if (elsewhere.length) add(`${path}.pdf_page`, 'evidence_mismatch', 'major', `Quote not found on cited page ${obj.pdf_page}.`, { pdf_evidence: obj.exact_evidence });\n        else add(path, 'unsupported_value', 'critical', `Quote not found anywhere in the PDF text: \"${missing[0]}\".`, { pdf_evidence: obj.exact_evidence });\n      }\n    }\n  }\n\n  // ---------- 4. Completion control honesty\n  const cc = R.completion_control;\n  if (cc && cc.referential_integrity_status === 'Reported' && brokenRefs > 0)\n    add('completion_control.referential_integrity_status', 'incorrect_value', 'major',\n      `D2D declared referential integrity \"Reported\" but ${brokenRefs} broken reference(s) were found.`);\n\n  return { findings, records_checked: records.length, ocrUnverified };\n}\n\n\n\n// ===================== n8n Code node: Stage 1 =====================\nconst input = $input.first().json;\nlet pages = input.text;\nif (!Array.isArray(pages)) pages = String(pages ?? '').split('\\f');\npages = pages.map((p) => String(p ?? ''));\nconst scannedPages = input.scanned_pages || [];\nconst ocrPages = input.ocr_pages || [];\nconst uncertainPages = input.uncertain_pages || ocrPages;\nconst readReasons = input.read_reasons || {};\nconst toRead = input.pages_to_read || scannedPages;\nlet d2d = input.d2d;\nif (typeof d2d === 'string') d2d = JSON.parse(d2d);\nif (Array.isArray(d2d) && d2d.length === 1) d2d = d2d[0];\n\nconst inputControl = [];\nconst totalChars = pages.join('').replace(/\\s/g, '').length;\nif (pages.length === 0 || totalChars < 200)\n  inputControl.push({ check: 'pdf_readable', result: 'FAIL', detail: scannedPages.length ? `The PDF is scanned and OCR did not return text${input.ocr_detail ? ': ' + input.ocr_detail : ''}. Check the OCR model and credential.` : 'The PDF has no extractable text.' });\nelse inputControl.push({ check: 'pdf_readable', result: 'PASS', detail: `${pages.length} pages, ${totalChars} characters of text.` });\nif (toRead.length) {\n  const LABEL = { scanned: 'no text layer (scan)', unreadable_text: 'text layer unreadable', quote_not_in_text: 'D2D quotes text that is not in the text layer (image, photo or figure)' };\n  const groups = {};\n  toRead.forEach((p) => { const r = readReasons[p] || 'scanned'; (groups[r] = groups[r] || []).push(p); });\n  const why = Object.entries(groups).map(([r, ps]) => `${LABEL[r] || r}: page ${ps.join(', ')}`).join('; ');\n  inputControl.push({ check: 'ocr', result: input.ocr_status === 'done' ? 'PASS' : 'WARN',\n    detail: `${toRead.length} of ${pages.length} pages could not be read as text and were sent to OCR (${why}). ` +\n      (input.ocr_status === 'done' ? 'On these pages small reading differences are not counted as D2D errors.'\n        : `OCR ${input.ocr_status}${input.ocr_detail ? ': ' + input.ocr_detail : ''}. Quotes on pages OCR could not read go to review.`) });\n}\n\nif (!toRead.length && input.page_choice_note) inputControl.push({ check: 'ocr', result: 'WARN', detail: input.page_choice_note });\n\nif (!$('Normalize Uploaded Files').first().json.d2d_schema_text)\n  inputControl.push({ check: 'schema', result: 'WARN', detail: 'No D2D schema or prompt was uploaded. Fields with a defined vocabulary or format rule (picklists, \"numeric only when unqualified\", sequence within category, page format) are judged by their name only, which causes false defects. Upload the schema or prompt for a reliable result.' });\n\nconst R = (d2d && d2d.response) || d2d || {};\nif (!R || typeof R !== 'object' || Object.keys(R).length === 0)\n  inputControl.push({ check: 'json_structure', result: 'FAIL', detail: 'The JSON has no \"response\" content.' });\nelse inputControl.push({ check: 'json_structure', result: 'PASS', detail: `Top-level blocks: ${Object.keys(R).join(', ')}` });\n\n// Same-study check: identifiers declared in the JSON must appear in the PDF text (works for any field names)\nconst fullText = pages.join(' ').normalize('NFKC').replace(/\\s+/g, ' ').toLowerCase();\n// (squash is defined with the OCR helpers above)\nconst fullSquash = squash(fullText);\nconst ID_KEY = /(report_?(number|no)|study_?(number|no|code)|^studyid$|^study_title$|^title$)/i;\nconst D2D_KEY = /^(?=.*[A-Za-z])([A-Za-z]{1,8}\\d{0,3}[-_])*[A-Za-z]{0,8}\\d{1,3}$/;\nconst ids = [];\n(function scan(o, depth) {\n  if (!o || typeof o !== 'object' || depth > 3) return;\n  for (const [k, v] of Object.entries(o)) {\n    if (typeof v === 'string' && ID_KEY.test(k) && v.trim().length >= 4 && !D2D_KEY.test(v.trim()) && !/^SOURCE_/.test(v)) ids.push([k, v.trim()]);\n    else if (v && typeof v === 'object' && !Array.isArray(v)) scan(v, depth + 1);\n  }\n})(R, 0);\nconst idResults = ids.slice(0, 6).map(([label, v]) => ({ label, value: v, found: fullText.includes(v.replace(/\\s+/g, ' ').toLowerCase()) || fullSquash.includes(squash(v)) }));\n// back-up check when no identifier field exists: how many longer text values of the JSON appear in the PDF\nconst texts = [];\n(function collect(o) { if (Array.isArray(o)) o.forEach(collect); else if (o && typeof o === 'object') Object.values(o).forEach(collect); else if (typeof o === 'string' && o.trim().length >= 12 && texts.length < 60) texts.push(o.trim()); })(R);\nconst textHit = texts.length ? texts.filter((t) => fullSquash.includes(squash(t.slice(0, 40)))).length / texts.length : null;\nif (idResults.length && idResults.every((r) => r.found))\n  inputControl.push({ check: 'same_study', result: 'PASS', detail: idResults.map((r) => `${r.label} found in PDF`).join('; ') });\nelse if (idResults.length && !idResults.some((r) => r.found))\n  inputControl.push({ check: 'same_study', result: 'FAIL', detail: idResults.map((r) => `${r.label} \"${r.value}\" NOT found in PDF`).join('; ') });\nelse if (idResults.length)\n  inputControl.push({ check: 'same_study', result: 'WARN', detail: idResults.map((r) => `${r.label} \"${r.value}\" ${r.found ? 'found' : 'NOT found'} in PDF`).join('; ') });\nelse if (textHit !== null && textHit < 0.2)\n  inputControl.push({ check: 'same_study', result: 'WARN', detail: `No identifier field; only ${Math.round(textHit * 100)}% of the JSON text values appear in the PDF. Check that the PDF and JSON are the same study.` });\nelse inputControl.push({ check: 'same_study', result: 'WARN', detail: `No identifier field to confirm the study${textHit !== null ? `; ${Math.round(textHit * 100)}% of the JSON text values appear in the PDF` : ''}.` });\n\nconst blocked = inputControl.some((c) => c.result === 'FAIL' && c.check !== 'same_study') ;\nconst { findings, records_checked, ocrUnverified = [] } = blocked ? { findings: [], records_checked: 0 } : runRuleChecks(d2d, pages, ocrPages, uncertainPages);\n\nconst count = (arr, key) => arr.reduce((acc, f) => { acc[f[key]] = (acc[f[key]] || 0) + 1; return acc; }, {});\nconst recordsWithIssues = new Set(findings.map((f) => f.field_path.replace(/\\.[^.\\[]+$/, '').replace(/\\.pdf_page$/, ''))).size;\nconst sameStudyFail = inputControl.some((c) => c.check === 'same_study' && c.result === 'FAIL');\nconst decision = blocked ? 'STOPPED - input problem'\n  : sameStudyFail ? 'STOPPED - PDF and JSON may be different studies'\n  : findings.some((f) => f.severity === 'critical') ? 'FAIL'\n  : findings.length ? 'NEEDS REVIEW' : 'PASS';\n\nconst report = {\n  stage: 'Stage 1 - Rule-based checks (no AI)',\n  generated_at: new Date().toISOString(),\n  files: { pdf: $('Normalize Uploaded Files').first().json.pdf_file_name, d2d_json: $('Normalize Uploaded Files').first().json.json_file_name, d2d_schema: $('Normalize Uploaded Files').first().json.d2d_schema_file || null },\n  input_control: inputControl,\n  summary: {\n    decision,\n    records_checked,\n    records_with_issues: recordsWithIssues,\n    records_without_rule_issues_pct: records_checked ? Math.round(1000 * (records_checked - recordsWithIssues) / records_checked) / 10 : 0,\n    findings_total: findings.length,\n    findings_by_status: count(findings, 'validation_status'),\n    findings_by_severity: count(findings, 'severity'),\n    pages_read_by_ocr: ocrPages,\n    pages_sent_to_ocr: Object.fromEntries(toRead.map((p) => [p, readReasons[p] || 'scanned'])),\n    quotes_on_scanned_pages_to_review: ocrUnverified.length,\n  },\n  findings,\n};\nconst nf = $('Normalize Uploaded Files').first().json;\nif (ocrUnverified.length) report.quotes_on_scanned_pages_to_review = ocrUnverified;\nreturn [{ json: { report, pages, ocr_pages: ocrPages, uncertain_pages: uncertainPages, d2d, d2d_schema_text: nf.d2d_schema_text || null, stage1_findings: findings, run_ai_confirmation: nf.run_ai_confirmation } }];\n"
+   },
+   "id": "cbd619f0-22d6-4b67-9172-4580fb55faa2",
+   "name": "Stage 1 - Rule-Based Checks",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1760,
+    720
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "strict",
+      "version": 1
+     },
+     "conditions": [
+      {
+       "leftValue": "={{ $json.run_ai_confirmation }}",
+       "operator": {
+        "type": "string",
+        "operation": "equals"
+       },
+       "rightValue": "Yes"
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "eff4cca8-5607-4b02-8d36-863c24094726",
+   "name": "Run AI Confirmation?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1968,
+    720
+   ]
+  },
+  {
+   "parameters": {
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "PASTE_WORK_STAGE2_ID"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {},
+     "matchingColumns": [],
+     "schema": [],
+     "attemptToConvertTypes": false,
+     "convertFieldsToString": true
+    },
+    "options": {
+     "waitForSubWorkflow": true
+    }
+   },
+   "id": "4118bc3d-9c4a-4b95-b6c0-de1dfedcbb4c",
+   "name": "Stage 2 - AI Confirmation",
+   "type": "n8n-nodes-base.executeWorkflow",
+   "typeVersion": 1.4,
+   "position": [
+    2160,
+    640
+   ]
+  },
+  {
+   "parameters": {
+    "mode": "raw",
+    "jsonOutput": "={{ JSON.stringify($json.report) }}",
+    "options": {}
+   },
+   "id": "c22cfea3-1534-44cf-8649-949fecc220eb",
+   "name": "Select Report",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    2368,
+    720
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "completion",
+    "respondWith": "returnBinary",
+    "completionTitle": "=Decision: {{ $(\"Select Report\").first().json.summary.decision }}",
+    "completionMessage": "={{ $(\"Select Report\").first().json.stage }}. The report is downloading as a web page (.html): open it in your browser. The full JSON is inside it (Download JSON report button).",
+    "options": {}
+   },
+   "id": "8c689fd4-16d6-4e42-9ae6-bc5f0ae733db",
+   "name": "Show Result",
+   "type": "n8n-nodes-base.form",
+   "typeVersion": 2.6,
+   "position": [
+    3152,
+    816
+   ],
+   "webhookId": "aee04a14-f53e-405a-a58d-a9fe2558a351"
+  },
+  {
+   "parameters": {
+    "content": "## D2D Independent Validator \u00b7 Stage 1\nTwo ways in: the **form** (returns an HTML report page) or the **web app** (Web App Request: answers at once with a job number; the web app asks the status workflow for the result).\n1. **Read** \u2013 PDF text page by page. Pages with no text layer (scans) are sent to OCR (Portkey, Mistral OCR) \u2013 only those pages.\n2. **Stage 1 - Rule-Based Checks** (no AI): PDF readable? same study? links valid? qualifier lost? quote on the cited page? (tolerant on scanned pages)\n3. **Run AI Confirmation?** \u2013 Yes: calls *Stage 2 \u00b7 AI Confirmation*.\n4. **Report** \u2013 web app: saved in data table d2d_validation_jobs until delivered; form: HTML page.",
+    "height": 320,
+    "width": 880,
+    "color": 4
+   },
+   "id": "ff9cb34a-0255-4f82-b4a2-5d0e3d7df3f1",
+   "name": "Sticky Note 99d213f2",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -96,
+    48
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "// Turns the final report into ONE self-contained web page (opens in any browser, works offline).\n// The full JSON report is inside the page too: use its \"Download JSON report\" button.\nconst report = $input.first().json;\nconst TEMPLATE = String.raw`<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>D2D Validation Report</title>\n<style>\n  :root{\n    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#5f6b7a; --line:#e3e7ec;\n    --ok:#1f8a4c; --ok-bg:#e7f5ec; --bad:#c62828; --bad-bg:#fdecec; --crit:#8e0000;\n    --rev:#b26a00; --rev-bg:#fff3e0; --na:#6b7280; --na-bg:#eef0f3; --accent:#2f5bd3;\n  }\n  *{box-sizing:border-box}\n  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}\n  header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 28px}\n  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}\n  h1{font-size:19px;margin:0}\n  .files{color:var(--muted);font-size:12.5px;margin-top:4px}\n  .decision{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.3px}\n  .d-PASS{background:var(--ok-bg);color:var(--ok)} .d-FAIL{background:var(--bad-bg);color:var(--bad)}\n  .d-REVIEW{background:var(--rev-bg);color:var(--rev)} .d-OTHER{background:var(--na-bg);color:var(--na)}\n  .spacer{flex:1}\n  button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}\n  button:hover{border-color:#b9c2cd}\n  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}\n  nav{display:flex;gap:4px;padding:0 28px;background:var(--card);border-bottom:1px solid var(--line)}\n  nav button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:12px 14px;color:var(--muted);font-weight:600}\n  nav button.on{color:var(--ink);border-bottom-color:var(--accent)}\n  main{padding:22px 28px;max-width:1400px;margin:0 auto}\n  .tab{display:none} .tab.on{display:block}\n  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}\n  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}\n  .kpi .v{font-size:26px;font-weight:700} .kpi .l{color:var(--muted);font-size:12.5px}\n  .kpi .s{color:var(--muted);font-size:12px;margin-top:2px}\n  h2{font-size:15px;margin:22px 0 10px}\n  .stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--na-bg);margin:6px 0 8px}\n  .stack div{height:100%}\n  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}\n  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}\n  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:900px){.two{grid-template-columns:1fr}}\n  .bar{display:grid;grid-template-columns:190px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:13px}\n  .bar .t{height:10px;background:var(--na-bg);border-radius:5px;overflow:hidden} .bar .t div{height:100%;background:var(--bad)}\n  table{width:100%;border-collapse:collapse;background:var(--card)}\n  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}\n  th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc;position:sticky;top:0;z-index:1}\n  .tablewrap{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:72vh}\n  tr.row{cursor:pointer} tr.row:hover td{background:#f8fafc}\n  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}\n  .p-correct{background:var(--ok-bg);color:var(--ok)} .p-defect{background:var(--bad-bg);color:var(--bad)}\n  .p-review{background:var(--rev-bg);color:var(--rev)} .p-na{background:var(--na-bg);color:var(--na)}\n  .sev-critical{color:var(--crit);font-weight:700} .sev-major{color:var(--bad);font-weight:600} .sev-minor{color:var(--rev)}\n  .path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;word-break:break-all}\n  .path .crumb{color:var(--muted)} .path b{color:var(--ink)}\n  .val{max-width:340px;word-break:break-word}\n  .empty{color:var(--muted);font-style:italic}\n  .detail td{background:#fbfcfd}\n  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:900px){.dgrid{grid-template-columns:1fr}}\n  .box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}\n  .box .h{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}\n  .quote{white-space:pre-wrap;font-family:Georgia,serif;font-size:13.5px}\n  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}\n  .chip{border-radius:999px;padding:5px 12px;font-size:13px}\n  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}\n  input[type=search],select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}\n  input[type=search]{min-width:260px}\n  .muted{color:var(--muted)} .small{font-size:12.5px}\n  .warn{background:var(--rev-bg);border:1px solid #f3d19c;border-radius:10px;padding:10px 14px;margin:8px 0;color:#6b4300}\n  .ic{display:flex;gap:8px;flex-wrap:wrap}\n  .ic span{font-size:12.5px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}\n  .ic .PASS{border-color:#bfe3cc} .ic .FAIL{border-color:#f2b8b8;background:var(--bad-bg)} .ic .WARN{border-color:#f3d19c;background:var(--rev-bg)}\n  .fam td.n{text-align:right}\n  .fam tr{cursor:pointer} .fam tr:hover td{background:#f8fafc}\n  .mini{display:inline-block;width:80px;height:8px;background:var(--na-bg);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}\n  .mini div{height:100%;background:var(--ok)}\n  .check{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}\n  .check:last-child{border-bottom:none}\n  .vote{display:flex;gap:6px;flex-wrap:wrap}\n  .vote button.sel-yes{background:var(--ok);border-color:var(--ok);color:#fff}\n  .vote button.sel-no{background:var(--bad);border-color:var(--bad);color:#fff}\n  .vote button.sel-unsure{background:var(--na);border-color:var(--na);color:#fff}\n  .note{width:100%;margin-top:6px;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:6px}\n  .result-big{font-size:22px;font-weight:700}\n  .help{background:#eef3ff;border:1px solid #d4defb;border-radius:10px;padding:12px 14px;color:#24346b;font-size:13px}\n  .help ol{margin:6px 0 0 18px;padding:0}\n  @media print{nav,.filters,button,.vote,.note{display:none!important}.tab{display:block!important}.tablewrap{max-height:none}}\n</style>\n</head>\n<body>\n<header>\n  <div class=\"top\">\n    <div>\n      <h1>D2D Validation Report</h1>\n      <div class=\"files\" id=\"files\"></div>\n    </div>\n    <span class=\"decision\" id=\"decision\"></span>\n    <div class=\"spacer\"></div>\n    <button id=\"dlJson\">Download JSON report</button>\n    <button onclick=\"window.print()\">Print / PDF</button>\n  </div>\n</header>\n<nav>\n  <button data-tab=\"overview\" class=\"on\">Overview</button>\n  <button data-tab=\"fields\" id=\"tabFieldsBtn\">Fields</button>\n  <button data-tab=\"check\" id=\"tabCheckBtn\">Check the validator</button>\n</nav>\n<main>\n  <section class=\"tab on\" id=\"overview\"></section>\n  <section class=\"tab\" id=\"fields\">\n    <div class=\"filters\" id=\"statusChips\"></div>\n    <div class=\"filters\">\n      <input type=\"search\" id=\"q\" placeholder=\"Search field name or value\u2026\">\n      <select id=\"fFamily\"><option value=\"\">All blocks</option></select>\n      <select id=\"fSev\"><option value=\"\">Any severity</option><option>critical</option><option>major</option><option>minor</option></select>\n      <select id=\"fBy\"><option value=\"\">Checked by AI or rule</option><option value=\"ai\">AI</option><option value=\"rule\">Rule</option></select>\n      <span class=\"muted small\" id=\"shown\"></span>\n    </div>\n    <div class=\"tablewrap\"><table>\n      <thead><tr><th style=\"width:110px\">Result</th><th style=\"width:70px\">Severity</th><th>Field</th><th>D2D value</th><th>What the PDF says</th><th style=\"width:50px\">Page</th></tr></thead>\n      <tbody id=\"rows\"></tbody>\n    </table></div>\n  </section>\n  <section class=\"tab\" id=\"check\"></section>\n</main>\n\n<script type=\"application/json\" id=\"report-data\">__REPORT_JSON__</script>\n<script>\n(function(){\n  var raw = JSON.parse(document.getElementById('report-data').textContent);\n  var R = Array.isArray(raw) ? raw[0] : raw;\n  var S = R.summary || {};\n  var $ = function(id){ return document.getElementById(id); };\n  var esc = function(s){ return String(s).replace(/[&<>\"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]; }); };\n  var pct = function(n, d){ return d ? Math.round(1000 * n / d) / 10 : 0; };\n\n  // ---------- header\n  var f = R.files || {};\n  $('files').innerHTML = esc('PDF: ' + (f.pdf || '?') + '  \u00b7  D2D output: ' + (f.d2d_json || '?') + (f.d2d_schema ? '  \u00b7  Schema: ' + f.d2d_schema : '  \u00b7  No schema') + '  \u00b7  ' + (R.generated_at || '').replace('T', ' ').slice(0, 16) + ' UTC');\n  var dec = S.decision || '\u2014';\n  $('decision').textContent = dec;\n  $('decision').className = 'decision ' + (dec === 'PASS' ? 'd-PASS' : dec === 'FAIL' ? 'd-FAIL' : dec === 'NEEDS REVIEW' ? 'd-REVIEW' : 'd-OTHER');\n  $('dlJson').onclick = function(){ download(JSON.stringify(raw, null, 2), 'd2d_validation_report.json', 'application/json'); };\n\n  function download(text, name, type){\n    var a = document.createElement('a');\n    a.href = URL.createObjectURL(new Blob([text], {type: type}));\n    a.download = name; document.body.appendChild(a); a.click(); a.remove();\n  }\n\n  // ---------- build one list of fields with all details\n  var KIND = {confirmed_correct:'correct', confirmed_defect:'defect', needs_human_review:'review', not_applicable:'na'};\n  var LABEL = {correct:'Correct', defect:'Defect', review:'Needs review', na:'Not applicable'};\n  var detail = {};\n  [['confirmed_defects'],['human_review_queue'],['confirmed_correct_fields'],['not_applicable_fields']].forEach(function(k){\n    (R[k[0]] || []).forEach(function(d){ detail[d.field_path] = d; });\n  });\n  var fields = (R.field_by_field || []).map(function(x, i){\n    var d = detail[x.field_path] || {};\n    var fam = x.record_family || d.record_family || String(x.field_path).split(/[.\\[]/)[0];\n    return {i:i, path:x.field_path, fam:fam, kind:KIND[x.final_result] || 'review', sev:x.severity || d.severity || 'none',\n      by:x.checked_by || d.checked_by || '', d2d:x.d2d_value, pdf:d.pdf_value, page:d.pdf_page, quote:d.pdf_quote,\n      verified:d.quote_verified, why:d.explanation || d.reason || '', basis:d.decision_basis || d.basis || '', type:d.ai_status || ''};\n  });\n  var stage1Only = !fields.length;\n  if (stage1Only) {\n    (R.findings || []).forEach(function(x, i){\n      fields.push({i:i, path:x.field_path, fam:String(x.field_path).split(/[.\\[]/)[0], kind:'defect', sev:x.severity || 'major', by:'rule',\n        d2d:x.d2d_value, pdf:x.pdf_evidence, page:null, quote:x.pdf_evidence, verified:null, why:x.reason, basis:'Stage 1 rule', type:x.validation_status});\n    });\n  }\n  var counts = {correct:0, defect:0, review:0, na:0};\n  fields.forEach(function(x){ counts[x.kind]++; });\n\n  // ---------- formatting helpers\n  function fmt(v, max){\n    if (v === null || v === undefined || v === '') return '<span class=\"empty\">(empty)</span>';\n    if (Array.isArray(v) && !v.length) return '<span class=\"empty\">(empty list)</span>';\n    var s = typeof v === 'string' ? v : JSON.stringify(v);\n    if (max && s.length > max) s = s.slice(0, max) + '\u2026';\n    return esc(s);\n  }\n  function pathHtml(p){\n    var parts = String(p).split('.');\n    var last = parts.pop();\n    return '<span class=\"path\">' + (parts.length ? '<span class=\"crumb\">' + esc(parts.join('.')) + '.</span>' : '') + '<b>' + esc(last) + '</b></span>';\n  }\n  function pill(k){ return '<span class=\"pill p-' + k + '\">' + LABEL[k] + '</span>'; }\n  function sevHtml(s){ return s && s !== 'none' && s !== 'review' ? '<span class=\"sev-' + s + '\">' + s + '</span>' : '<span class=\"muted\">\u2014</span>'; }\n  function pdfCell(x){\n    if (x.kind === 'na') return '<span class=\"muted\">' + esc(x.why || 'Not checked against the PDF') + '</span>';\n    var v = (x.pdf !== undefined && x.pdf !== null && x.pdf !== '') ? x.pdf : x.quote;\n    return v ? fmt(v, 160) : '<span class=\"muted\">\u2014</span>';\n  }\n\n  // ---------- overview\n  (function(){\n    var total = S.fields_in_d2d_output || fields.length;\n    var applicable = counts.correct + counts.defect + counts.review;\n    var h = '';\n    if (stage1Only) h += '<div class=\"warn\">AI confirmation was not run: this page shows only the rule-based findings (Stage 1). Fields without a finding were not checked one by one.</div>';\n    if ((S.ai_errors || 0) > 0) h += '<div class=\"warn\">The AI failed on ' + S.ai_errors + ' part(s) of the output. The fields in those parts went to review.</div>';\n    if ((S.units_with_truncated_pdf_context || 0) > 0) h += '<div class=\"warn\">' + S.units_with_truncated_pdf_context + ' part(s) had more PDF text than the AI could read at once. Fields there may go to review.</div>';\n    h += '<div class=\"grid\">';\n    h += kpi(total, 'Fields in the D2D output', S.coverage_pct !== undefined ? S.coverage_pct + '% with a final verdict' : '');\n    h += kpi((S.correct_pct_of_applicable_fields !== undefined ? S.correct_pct_of_applicable_fields : pct(counts.correct, applicable)) + '%', 'Correct (of checkable fields)', counts.correct + ' fields', 'var(--ok)');\n    h += kpi(counts.defect, 'Defects', critCount() + ' critical', 'var(--bad)');\n    h += kpi(counts.review, 'Need human review', 'the validator was not sure', 'var(--rev)');\n    h += kpi(counts.na, 'Not applicable', 'run information, not study facts', 'var(--na)');\n    h += '</div>';\n    h += '<div class=\"card\" style=\"margin-top:12px\"><div class=\"stack\">' +\n      seg(counts.correct, 'var(--ok)') + seg(counts.defect, 'var(--bad)') + seg(counts.review, 'var(--rev)') + seg(counts.na, '#c3c8cf') + '</div>' +\n      '<div class=\"legend\"><span><i class=\"dot\" style=\"background:var(--ok)\"></i>Correct ' + counts.correct + '</span><span><i class=\"dot\" style=\"background:var(--bad)\"></i>Defect ' + counts.defect +\n      '</span><span><i class=\"dot\" style=\"background:var(--rev)\"></i>Review ' + counts.review + '</span><span><i class=\"dot\" style=\"background:#c3c8cf\"></i>Not applicable ' + counts.na + '</span></div></div>';\n\n    var defects = fields.filter(function(x){ return x.kind === 'defect'; })\n      .sort(function(a, b){ return rank(a.sev) - rank(b.sev); });\n    if (defects.length) {\n      h += '<h2>Defects found (' + defects.length + ')</h2><div class=\"card\" style=\"padding:4px 16px\">';\n      defects.slice(0, 12).forEach(function(x){\n        h += '<div class=\"check\" style=\"grid-template-columns:90px 1fr\"><div>' + sevHtml(x.sev) + '</div><div>' + pathHtml(x.path) +\n          '<div class=\"small\" style=\"margin-top:3px\">' + esc(x.why || x.type) + '</div>' +\n          '<div class=\"small muted\" style=\"margin-top:3px\">D2D: ' + fmt(x.d2d, 120) + (x.pdf ? '  \u2192  PDF: ' + fmt(x.pdf, 120) : '') + (x.page ? '  (page ' + esc(x.page) + ')' : '') + '</div></div></div>';\n      });\n      if (defects.length > 12) h += '<div class=\"small muted\" style=\"padding:10px 0\">\u2026and ' + (defects.length - 12) + ' more in the Fields tab.</div>';\n      h += '</div>';\n    }\n\n    h += '<div class=\"two\">';\n    var types = S.defects_by_type || tally(defects, 'type');\n    var tKeys = Object.keys(types).sort(function(a, b){ return types[b] - types[a]; });\n    var tMax = Math.max.apply(null, tKeys.map(function(k){ return types[k]; }).concat([1]));\n    h += '<div><h2>Defects by type</h2><div class=\"card\">' + (tKeys.length ? tKeys.map(function(k){\n      return '<div class=\"bar\"><span>' + esc(niceType(k)) + '</span><span class=\"t\"><div style=\"width:' + (100 * types[k] / tMax) + '%\"></div></span><b>' + types[k] + '</b></div>';\n    }).join('') : '<span class=\"muted\">No defects.</span>') + '</div></div>';\n    var rr = S.review_reasons || {};\n    var rKeys = Object.keys(rr);\n    h += '<div><h2>Why fields went to review</h2><div class=\"card\">' + (rKeys.length ? rKeys.map(function(k){\n      return '<div class=\"small\" style=\"margin:5px 0\"><b>' + rr[k] + '\u00d7</b> ' + esc(k) + '</div>'; }).join('') : '<span class=\"muted\">Nothing went to review.</span>') + '</div></div>';\n    h += '</div>';\n\n    var fam = {};\n    fields.forEach(function(x){ var o = fam[x.fam] = fam[x.fam] || {n:0, correct:0, defect:0, review:0, na:0}; o.n++; o[x.kind]++; });\n    h += '<h2>By block of the output <span class=\"muted small\">(click a row to see its fields)</span></h2><div class=\"tablewrap\" style=\"max-height:none\"><table class=\"fam\"><thead><tr><th>Block</th><th class=\"n\">Fields</th><th class=\"n\">Correct</th><th class=\"n\">Defects</th><th class=\"n\">Review</th><th class=\"n\">N/A</th><th>Correct %</th></tr></thead><tbody>';\n    Object.keys(fam).forEach(function(k){\n      var o = fam[k], ap = o.correct + o.defect + o.review, p = pct(o.correct, ap);\n      h += '<tr data-fam=\"' + esc(k) + '\"><td class=\"path\">' + esc(k) + '</td><td class=\"n\">' + o.n + '</td><td class=\"n\">' + o.correct + '</td><td class=\"n\" style=\"color:' + (o.defect ? 'var(--bad)' : 'inherit') + '\">' + o.defect +\n        '</td><td class=\"n\">' + o.review + '</td><td class=\"n\">' + o.na + '</td><td>' + (ap ? '<span class=\"mini\"><div style=\"width:' + p + '%\"></div></span>' + p + '%' : '<span class=\"muted\">\u2014</span>') + '</td></tr>';\n    });\n    h += '</tbody></table></div>';\n\n    h += '<h2>Input checks</h2><div class=\"ic\">' + (R.input_control || []).map(function(c){\n      return '<span class=\"' + esc(c.result) + '\"><b>' + esc(c.check.replace(/_/g, ' ')) + ':</b> ' + esc(c.result) + ' \u2014 ' + esc(c.detail) + '</span>'; }).join('') + '</div>';\n\n    var extra = [];\n    if ((R.schema_fields_absent_from_output || []).length) extra.push('<b>Schema fields not in the output (' + R.schema_fields_absent_from_output.length + ', not counted):</b> ' + esc(R.schema_fields_absent_from_output.slice(0, 40).map(function(x){ return x.field || x; }).join(', ')));\n    if ((R.stage1_findings_not_matched_to_a_field || []).length) extra.push('<b>Rule findings not matched to a field:</b> ' + R.stage1_findings_not_matched_to_a_field.length);\n    if ((R.ai_verdicts_for_unknown_fields || []).length) extra.push('<b>AI answers for fields that do not exist:</b> ' + R.ai_verdicts_for_unknown_fields.length + ' (ignored)');\n    if (S.schema_provided) extra.push('<b>Schema:</b> ' + esc(S.schema_provided) + (S.output_fields_with_schema_definition !== undefined ? ' \u2014 ' + S.output_fields_with_schema_definition + ' fields had a definition' : ''));\n    if (S.checked_by_ai !== undefined) extra.push('<b>Checked by AI:</b> ' + S.checked_by_ai + '  \u00b7  <b>by fixed rules:</b> ' + (S.checked_by_rules || 0));\n    if (extra.length) h += '<h2>Other information</h2><div class=\"card small\">' + extra.join('<br>') + '</div>';\n    $('overview').innerHTML = h;\n    Array.prototype.forEach.call(document.querySelectorAll('.fam tr[data-fam]'), function(tr){\n      tr.onclick = function(){ state.fam = tr.getAttribute('data-fam'); state.kind = ''; $('fFamily').value = state.fam; showTab('fields'); render(); };\n    });\n  })();\n  function kpi(v, l, s, color){ return '<div class=\"card kpi\"><div class=\"v\"' + (color ? ' style=\"color:' + color + '\"' : '') + '>' + v + '</div><div class=\"l\">' + l + '</div>' + (s ? '<div class=\"s\">' + s + '</div>' : '') + '</div>'; }\n  function seg(n, c){ var t = fields.length || 1; return n ? '<div style=\"width:' + (100 * n / t) + '%;background:' + c + '\" title=\"' + n + '\"></div>' : ''; }\n  function rank(s){ return {critical:0, major:1, minor:2}[s] !== undefined ? {critical:0, major:1, minor:2}[s] : 3; }\n  function critCount(){ return fields.filter(function(x){ return x.kind === 'defect' && x.sev === 'critical'; }).length; }\n  function tally(a, k){ var o = {}; a.forEach(function(x){ if (x[k]) o[x[k]] = (o[x[k]] || 0) + 1; }); return o; }\n  function niceType(k){ return ({missing_extraction:'Missing (empty but in PDF)', incorrect_value:'Wrong value', incomplete_extraction:'Incomplete', wrong_mapping:'Wrong field / wrong item',\n    unsupported_value:'Not supported by the PDF', evidence_mismatch:'Quote or page wrong', conflicting_pdf_evidence:'PDF contradicts itself', broken_reference:'Broken link', structural_error:'Structure error',\n    not_in_allowed_values:'Not an allowed value', unverifiable:'Cannot verify'})[k] || k.replace(/_/g, ' '); }\n\n  // ---------- fields tab\n  var state = {kind:'', q:'', fam:'', sev:'', by:'', open:{}};\n  $('tabFieldsBtn').textContent = 'Fields (' + fields.length + ')';\n  var fams = []; fields.forEach(function(x){ if (fams.indexOf(x.fam) < 0) fams.push(x.fam); });\n  $('fFamily').innerHTML += fams.map(function(k){ return '<option>' + esc(k) + '</option>'; }).join('');\n  function chips(){\n    var opts = [['', 'All', fields.length], ['defect', 'Defects', counts.defect], ['review', 'Needs review', counts.review], ['correct', 'Correct', counts.correct], ['na', 'Not applicable', counts.na]];\n    $('statusChips').innerHTML = opts.map(function(o){ return '<button class=\"chip' + (state.kind === o[0] ? ' on' : '') + '\" data-k=\"' + o[0] + '\">' + o[1] + ' (' + o[2] + ')</button>'; }).join('');\n    Array.prototype.forEach.call($('statusChips').querySelectorAll('button'), function(b){ b.onclick = function(){ state.kind = b.getAttribute('data-k'); render(); }; });\n  }\n  $('q').oninput = function(){ state.q = this.value.toLowerCase(); render(); };\n  $('fFamily').onchange = function(){ state.fam = this.value; render(); };\n  $('fSev').onchange = function(){ state.sev = this.value; render(); };\n  $('fBy').onchange = function(){ state.by = this.value; render(); };\n  function render(){\n    chips();\n    var list = fields.filter(function(x){\n      if (state.kind && x.kind !== state.kind) return false;\n      if (state.fam && x.fam !== state.fam) return false;\n      if (state.sev && x.sev !== state.sev) return false;\n      if (state.by && x.by !== state.by) return false;\n      if (state.q) {\n        var hay = (x.path + ' ' + JSON.stringify(x.d2d) + ' ' + JSON.stringify(x.pdf || '') + ' ' + (x.quote || '') + ' ' + x.why).toLowerCase();\n        if (hay.indexOf(state.q) < 0) return false;\n      }\n      return true;\n    });\n    $('shown').textContent = list.length + ' of ' + fields.length + ' fields shown \u00b7 click a row for details';\n    var h = '';\n    list.forEach(function(x){\n      h += '<tr class=\"row\" data-i=\"' + x.i + '\"><td>' + pill(x.kind) + '</td><td>' + sevHtml(x.sev) + '</td><td>' + pathHtml(x.path) + '</td><td class=\"val\">' + fmt(x.d2d, 140) + '</td><td class=\"val\">' + pdfCell(x) + '</td><td>' + (x.page ? esc(x.page) : '<span class=\"muted\">\u2014</span>') + '</td></tr>';\n      if (state.open[x.i]) h += detailRow(x);\n    });\n    $('rows').innerHTML = h || '<tr><td colspan=\"6\" class=\"muted\" style=\"padding:20px\">No field matches these filters.</td></tr>';\n    Array.prototype.forEach.call($('rows').querySelectorAll('tr.row'), function(tr){\n      tr.onclick = function(){ var i = tr.getAttribute('data-i'); state.open[i] = !state.open[i]; render(); };\n    });\n  }\n  function detailRow(x){\n    var h = '<tr class=\"detail\"><td colspan=\"6\"><div class=\"dgrid\">';\n    h += '<div class=\"box\"><div class=\"h\">D2D extracted</div>' + fmt(x.d2d) + '</div>';\n    h += '<div class=\"box\"><div class=\"h\">PDF says' + (x.page ? ' (page ' + esc(x.page) + ')' : '') + '</div>' + (x.pdf !== undefined && x.pdf !== null && x.pdf !== '' ? fmt(x.pdf) : '<span class=\"muted\">\u2014</span>') + '</div>';\n    if (x.quote) h += '<div class=\"box\" style=\"grid-column:1/-1\"><div class=\"h\">Quote from the PDF ' + (x.verified === true ? '\u2014 <span style=\"color:var(--ok)\">found in the PDF text</span>' : x.verified === false ? '\u2014 <span style=\"color:var(--bad)\">NOT found in the PDF text</span>' : '') + '</div><div class=\"quote\">' + esc(x.quote) + '</div></div>';\n    h += '<div class=\"box\" style=\"grid-column:1/-1\"><div class=\"h\">Why</div>' + (x.why ? esc(x.why) : '<span class=\"muted\">\u2014</span>') +\n      '<div class=\"small muted\" style=\"margin-top:6px\">' + (x.type ? 'Type: ' + esc(niceType(x.type)) + ' \u00b7 ' : '') + 'Checked by: ' + esc(x.by === 'ai' ? 'AI' : x.by === 'rule' ? 'fixed rule' : x.by || '\u2014') + (x.basis ? ' \u00b7 Decision: ' + esc(x.basis) : '') + '</div>' +\n      '<div class=\"small muted path\" style=\"margin-top:4px\">' + esc(x.path) + '</div></div>';\n    return h + '</div></td></tr>';\n  }\n  render();\n\n  // ---------- check-the-validator tab\n  var STORE = 'd2dval:' + (R.generated_at || '') + ':' + (f.d2d_json || '');\n  var marks = {};\n  try { marks = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { marks = {}; }\n  function save(){ try { localStorage.setItem(STORE, JSON.stringify(marks)); } catch (e) {} }\n  var flagged = fields.filter(function(x){ return x.kind === 'defect' || x.kind === 'review'; });\n  var correctPool = fields.filter(function(x){ return x.kind === 'correct'; });\n  var sampleSize = Math.min(marks.__size || 20, correctPool.length);\n  var seed = marks.__seed || 1;\n  function sample(){\n    var a = correctPool.slice(), s = seed * 9301 + 49297;\n    for (var i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }\n    return a.slice(0, sampleSize);\n  }\n  function wilson(k, n){\n    if (!n) return [0, 0];\n    if (k === 0) return [0, 1 - Math.pow(0.05, 1 / n)];\n    var z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;\n    return [Math.max(0, c - m), Math.min(1, c + m)];\n  }\n  function renderCheck(){\n    var smp = sample();\n    var h = '<div class=\"help\"><b>How to check the validator without reviewing every field</b><ol>' +\n      '<li><b>Flagged fields:</b> open the PDF and say whether each defect or review item is a real error. This shows how often the validator is right when it complains.</li>' +\n      '<li><b>Random sample of \u201ccorrect\u201d fields:</b> check a few fields the validator accepted. If you find errors there, the validator is missing things. 20\u201330 fields are usually enough.</li>' +\n      '<li>Your answers stay in this browser. Use <b>Download my answers</b> to keep them.</li></ol></div>';\n    h += '<div class=\"grid\" style=\"margin-top:14px\" id=\"checkResults\"></div>';\n    h += '<h2>1 \u00b7 Fields the validator flagged (' + flagged.length + ')</h2><div class=\"card\" style=\"padding:4px 16px\">';\n    h += flagged.length ? flagged.map(function(x){ return checkItem(x, x.kind === 'defect' ? ['Real error', 'False alarm'] : ['Real error', 'Actually correct']); }).join('') : '<p class=\"muted\">Nothing was flagged.</p>';\n    h += '</div>';\n    h += '<h2>2 \u00b7 Random sample of fields marked correct <span class=\"muted small\">(' + smp.length + ' of ' + correctPool.length + ')</span></h2>';\n    h += '<div class=\"filters\">Sample size: <select id=\"sz\">' + [10, 20, 30, 50].map(function(n){ return '<option' + (n === sampleSize ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select><button id=\"newSample\">New random sample</button><button class=\"primary\" id=\"dlMarks\">Download my answers (CSV)</button><button id=\"clearMarks\">Clear my answers</button></div>';\n    h += '<div class=\"card\" style=\"padding:4px 16px\">' + (smp.length ? smp.map(function(x){ return checkItem(x, ['Correct', 'Actually wrong']); }).join('') : '<p class=\"muted\">No fields were marked correct.</p>') + '</div>';\n    $('check').innerHTML = h;\n    Array.prototype.forEach.call($('check').querySelectorAll('.vote button'), function(b){\n      b.onclick = function(){\n        var p = b.getAttribute('data-p'), v = b.getAttribute('data-v'), m = marks[p] = marks[p] || {};\n        m.v = m.v === v ? '' : v; save(); renderCheck();\n      };\n    });\n    Array.prototype.forEach.call($('check').querySelectorAll('.note'), function(t){\n      t.onchange = function(){ var p = t.getAttribute('data-p'); (marks[p] = marks[p] || {}).note = t.value; save(); };\n    });\n    $('sz').onchange = function(){ marks.__size = +this.value; sampleSize = Math.min(+this.value, correctPool.length); save(); renderCheck(); };\n    $('newSample').onclick = function(){ seed = marks.__seed = Math.floor(Math.random() * 100000) + 2; save(); renderCheck(); };\n    $('clearMarks').onclick = function(){ marks = {__size: marks.__size, __seed: marks.__seed}; save(); renderCheck(); };\n    $('dlMarks').onclick = function(){\n      var rows = [['field_path', 'validator_result', 'severity', 'd2d_value', 'your_answer', 'your_note']];\n      fields.forEach(function(x){ var m = marks[x.path]; if (m && (m.v || m.note)) rows.push([x.path, LABEL[x.kind], x.sev, typeof x.d2d === 'string' ? x.d2d : JSON.stringify(x.d2d), m.v || '', m.note || '']); });\n      download(rows.map(function(r){ return r.map(function(c){ return '\"' + String(c === undefined || c === null ? '' : c).replace(/\"/g, '\"\"') + '\"'; }).join(','); }).join('\\n'), 'validator_check_answers.csv', 'text/csv');\n    };\n    results(smp);\n  }\n  function checkItem(x, opts){\n    var m = marks[x.path] || {};\n    var cls = {}; cls[opts[0]] = 'sel-yes'; cls[opts[1]] = 'sel-no'; cls['Not sure'] = 'sel-unsure';\n    if (opts[0] === 'Real error') cls[opts[0]] = 'sel-no', cls[opts[1]] = 'sel-yes';\n    return '<div class=\"check\"><div>' + pill(x.kind) + ' ' + (x.kind === 'defect' ? sevHtml(x.sev) + ' ' : '') + pathHtml(x.path) +\n      '<div class=\"small\" style=\"margin-top:4px\">D2D: ' + fmt(x.d2d, 200) + '</div>' +\n      (x.pdf || x.quote ? '<div class=\"small muted\">PDF' + (x.page ? ' p.' + esc(x.page) : '') + ': ' + fmt(x.pdf || x.quote, 200) + '</div>' : '') +\n      (x.why && x.kind !== 'correct' ? '<div class=\"small muted\">Validator: ' + esc(x.why) + '</div>' : '') +\n      '<input class=\"note\" data-p=\"' + esc(x.path) + '\" placeholder=\"Note (optional)\" value=\"' + esc(m.note || '') + '\"></div>' +\n      '<div class=\"vote\">' + opts.concat(['Not sure']).map(function(o){ return '<button data-p=\"' + esc(x.path) + '\" data-v=\"' + esc(o) + '\" class=\"' + (m.v === o ? cls[o] : '') + '\">' + o + '</button>'; }).join('') + '</div></div>';\n  }\n  function results(smp){\n    var fd = flagged.filter(function(x){ return x.kind === 'defect'; }), fr = flagged.filter(function(x){ return x.kind === 'review'; });\n    var v = function(x){ return (marks[x.path] || {}).v; };\n    var dReal = fd.filter(function(x){ return v(x) === 'Real error'; }).length, dFalse = fd.filter(function(x){ return v(x) === 'False alarm'; }).length;\n    var rReal = fr.filter(function(x){ return v(x) === 'Real error'; }).length, rOk = fr.filter(function(x){ return v(x) === 'Actually correct'; }).length;\n    var sOk = smp.filter(function(x){ return v(x) === 'Correct'; }).length, sBad = smp.filter(function(x){ return v(x) === 'Actually wrong'; }).length, sN = sOk + sBad;\n    var h = '';\n    h += kpi(dReal + dFalse ? pct(dReal, dReal + dFalse) + '%' : '\u2014', 'Defects that are real errors', (dReal + dFalse) + ' of ' + fd.length + ' answered' + (dFalse ? ' \u00b7 ' + dFalse + ' false alarm(s)' : ''), 'var(--ok)');\n    h += kpi(rReal + rOk ? rReal + ' / ' + (rReal + rOk) : '\u2014', 'Review items that were real errors', (rReal + rOk) + ' of ' + fr.length + ' answered', 'var(--rev)');\n    if (sN) {\n      var w = wilson(sBad, sN), miss = sBad / sN;\n      h += kpi(pct(sBad, sN) + '%', '\u201cCorrect\u201d fields that were actually wrong', sBad + ' of ' + sN + ' checked \u00b7 likely between ' + Math.round(w[0] * 100) + '% and ' + Math.round(w[1] * 100) + '%', sBad ? 'var(--bad)' : 'var(--ok)');\n      h += kpi('\u2248 ' + Math.round(miss * correctPool.length) + ' (up to ' + Math.round(w[1] * correctPool.length) + ')', 'Errors the validator may have missed in this study', 'estimated from your sample, over ' + correctPool.length + ' \u201ccorrect\u201d fields');\n    } else h += kpi('\u2014', '\u201cCorrect\u201d fields that were actually wrong', 'check the sample below');\n    $('checkResults').innerHTML = h;\n  }\n  $('tabCheckBtn').textContent = 'Check the validator (' + (flagged.length + Math.min(sampleSize, correctPool.length)) + ')';\n  renderCheck();\n\n  // ---------- tabs\n  function showTab(t){\n    Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === t); });\n    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(s){ s.classList.toggle('on', s.id === t); });\n    window.scrollTo(0, 0);\n  }\n  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){\n    b.onclick = function(){ if (b.getAttribute('data-tab') === 'fields') { state.fam = ''; $('fFamily').value = ''; render(); } showTab(b.getAttribute('data-tab')); };\n  });\n})();\n</script>\n</body>\n</html>\n`;\nconst data = JSON.stringify(report).replace(/</g, '\\\\u003c');\nconst html = TEMPLATE.split('__REPORT_JSON__').join(data);\nconst stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '_');\nconst binary = await this.helpers.prepareBinaryData(Buffer.from(html, 'utf8'), 'd2d_validation_report_' + stamp + '.html', 'text/html');\nreturn [{ json: { decision: (report.summary || {}).decision || null }, binary: { data: binary } }];\n"
+   },
+   "id": "a2e459e8-1e13-48d5-b1ef-8a667bdf0472",
+   "name": "Create Visual Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2960,
+    816
+   ],
+   "notes": "Builds one HTML page from the report: overview, field-by-field table with filters, and a tab to spot-check the validator. The full JSON is inside the page (Download JSON button)."
+  },
+  {
+   "parameters": {
+    "jsCode": "// Finds the pages the text model CANNOT read and sends only those to OCR (a vision model reading the page image).\n// A page goes to OCR when: (1) it has no text layer (scan), (2) its text layer is unreadable (broken font, garbage\n// characters, letters spaced out), or (3) D2D quotes text from it that the text layer does not contain (photo, image\n// of a table, figure, stamp...). Every other page is read as text only, which saves cost.\n// ---------- settings ----------\nconst MIN_CHARS_PER_PAGE = 60;                          // fewer letters/digits than this = scanned page\nconst PORTKEY_URL = 'https://portkey.syngenta.com/v1';  // your Portkey address (same as the Base URL in the Portkey credential)\nconst OCR_ENGINE = 'vision-model';                       // 'vision-model' (Gemini, GPT... reads the PDF) or 'mistral-ocr'\nconst OCR_MODEL = '@vertex-ai/gemini-3.5-flash';         // exact model name from the Portkey Model Catalog (Gemini, or a GPT model your key may use)\nconst PAGES_PER_CALL = 3;                                // vision model: pages transcribed per call (dense tables need room in the answer)\nconst MAX_CALLS = 40;                                    // more pages than PAGES_PER_CALL x MAX_CALLS are not sent (the report says so)\nconst MAX_ANSWER_TOKENS = 24000;                         // room for the transcription of PAGES_PER_CALL dense pages\nconst MAX_PDF_MB = 18;                                   // larger PDFs are not sent (the report says so)\nconst PAGE_KEYS = /^(pdf_page|page|pages|page_number|source_page|page_start|page_end)$/i;\nconst QUOTE_KEYS = /^(exact_evidence|source_text|evidence_text|evidence_quote|supporting_text|quote|verbatim_text)$/i;\n\nconst OCR_INSTRUCTIONS = [\n  'You are an OCR engine. Transcribe ALL text visible on the requested pages of the attached PDF exactly as printed, including text inside photos, images, scanned tables, figures, stamps and handwriting.',\n  'Rules:',\n  '- Copy every character, number, symbol (<, >, <=, >=, +/-, micro) and unit exactly. Do not correct, translate, summarise, reorder or complete anything.',\n  '- Keep the reading order of the page.',\n  '- Write tables as Markdown tables: one table row per line, cells separated by \" | \".',\n  '- Write [illegible] for text you cannot read. Do not describe pictures or logos.',\n  '- Some pages are rotated (for example landscape tables): read them in their correct orientation.',\n  '- Page numbers mean the position of the page in the PDF file (first page = 1), not the number printed on the page.',\n  'Answer in plain text, not JSON. Start each requested page with its own line \"=== PAGE <number> ===\" and write that page\\'s transcription below it. Write nothing else.',\n].join('\\n');\n\nconst J = $input.first().json;\nlet pages = J.text;\nif (!Array.isArray(pages)) pages = String(pages ?? '').split('\\f');\npages = pages.map((p) => String(p ?? ''));\nconst N = pages.length;\nconst reasons = {};                                      // page number -> why it is read\nconst setReason = (p, r) => { if (p >= 1 && p <= N && !reasons[p]) reasons[p] = r; };\n\n// (1) scanned: no text layer\nconst alnum = (t) => (t.match(/[A-Za-z0-9]/g) || []).length;\npages.forEach((t, i) => { if (alnum(t) < MIN_CHARS_PER_PAGE) setReason(i + 1, 'scanned'); });\n\n// (2) unreadable text layer\nfunction unreadable(t) {\n  const s = t.replace(/\\s+/g, ' ').trim();\n  if (s.length < 80) return false;\n  const bad = (s.match(/\\(cid:\\d+\\)|[\ufffd\ue000-\uf8ff\\u0000-\\u0008\\u000E-\\u001F]/g) || []).length;\n  if (bad / s.length > 0.03) return true;                                   // broken font / garbage characters\n  const toks = s.split(' ');\n  if (s.length / toks.length > 25) return true;                              // words glued together, no spaces\n  const singles = toks.filter((w) => /^[A-Za-z\u00c0-\u00ff]$/.test(w)).length;\n  if (toks.length >= 40 && singles / toks.length > 0.45) return true;        // l e t t e r s  s p a c e d  o u t\n  const words = toks.filter((w) => /^[A-Za-z\u00c0-\u00ff]{4,}$/.test(w));\n  if (words.length >= 20 && words.filter((w) => !/[aeiouy\u00e0-\u00f6\u00f9-\u00fc]/i.test(w)).length / words.length > 0.3) return true;   // letters replaced by others\n  return false;\n}\npages.forEach((t, i) => { if (unreadable(t)) setReason(i + 1, 'unreadable_text'); });\n\n// page citations: '21' -> [21]; '42 of 60' -> [42]; '13-15' -> [13, 14, 15]; '1 and 29' -> [1, 29]\nfunction citedPages(v) {\n  const out = [];\n  const s = String(v ?? '').replace(/\\s*(of|\\/)\\s*\\d+\\s*(pages?)?/gi, '');\n  for (const part of s.split(/[;,&]|\\band\\b/i)) {\n    const m = part.match(/(\\d+)\\s*(?:[\u2013-]|to)\\s*(\\d+)/i);\n    if (m) { for (let p = +m[1]; p <= +m[2] && p - m[1] < 30; p++) out.push(p); continue; }\n    const n = part.match(/\\d+/);\n    if (n) out.push(+n[0]);\n  }\n  return out;\n}\n\n// (3) D2D quotes text that the text layer of the cited page (and of every other page) does not contain\nconst norm = (t) => String(t ?? '').normalize('NFKC').replace(/\\s+/g, ' ').trim().toLowerCase();\nconst pageTexts = pages.map(norm);\nlet d2d = J.d2d, d2dNote = '';\ntry {                                                    // the D2D JSON travels with the PDF as a file; read it here\n  if (d2d === undefined) d2d = JSON.parse((await this.helpers.getBinaryDataBuffer(0, 'json')).toString('utf8').replace(/^\\uFEFF/, ''));\n  else if (typeof d2d === 'string') d2d = JSON.parse(d2d);\n} catch (e) { d2d = null; d2dNote = 'D2D quotes were not used to choose OCR pages (the D2D file could not be read at this step).'; }\nif (Array.isArray(d2d) && d2d.length === 1) d2d = d2d[0];\nlet quotesChecked = 0;\n(function walk(o) {\n  if (Array.isArray(o)) { o.forEach(walk); return; }\n  if (!o || typeof o !== 'object') return;\n  const keys = Object.keys(o);\n  const qk = keys.find((k) => QUOTE_KEYS.test(k) && typeof o[k] === 'string' && o[k].trim());\n  const pk = keys.find((k) => PAGE_KEYS.test(k) && o[k] !== null && o[k] !== '');\n  if (qk && pk && (o.evidence_status === undefined || o.evidence_status === 'Reported')) {\n    const cited = citedPages(o[pk]).filter((n) => n >= 1 && n <= N);\n    const pieces = String(o[qk]).split(/\\||\\n|\\.\\.\\.|\u2026/).map(norm).filter((p) => p.length > 0);\n    if (cited.length && pieces.length) {\n      quotesChecked++;\n      const allOn = (p) => pieces.every((pc) => pageTexts[p - 1].includes(pc));\n      let found = false;\n      for (let p = 1; p <= N && !found; p++) found = allOn(p);\n      if (!found) cited.forEach((p) => setReason(p, 'quote_not_in_text'));\n    }\n  }\n  Object.values(o).forEach(walk);\n})(d2d && d2d.response ? d2d.response : d2d);\n\nconst toRead = Object.keys(reasons).map(Number).sort((a, b) => a - b);\nconst scanned = toRead.filter((p) => reasons[p] === 'scanned');\nconst base = { ...J, text: pages, page_choice_note: d2dNote, scanned_pages: scanned, pages_to_read: toRead, read_reasons: reasons, quotes_checked_for_reading: quotesChecked, ocr_engine: OCR_ENGINE, ocr_model: OCR_MODEL };\nif (!toRead.length) return [{ json: { ...base, needs_ocr: false } }];\n\nlet buf;\ntry { buf = await this.helpers.getBinaryDataBuffer(0, 'pdf'); }\ncatch (e) { return [{ json: { ...base, needs_ocr: false, ocr_skipped: 'The PDF file did not reach the OCR step, so no page was read with OCR.' } }]; }\nconst mb = buf.length / 1048576;\nif (mb > MAX_PDF_MB) return [{ json: { ...base, needs_ocr: false, ocr_skipped: `PDF is ${mb.toFixed(1)} MB, above the ${MAX_PDF_MB} MB limit for OCR in n8n.` } }];\nconst pdfDataUrl = 'data:application/pdf;base64,' + buf.toString('base64');   // kept ONCE, on the first item; the HTTP node puts it in each request\n\nlet jobs;\nif (OCR_ENGINE === 'mistral-ocr') {\n  jobs = [{ pages: toRead, url: PORTKEY_URL + '/ocr',\n    body: { model: OCR_MODEL, document: { type: 'document_url', document_url: '__PDF_DATA_URL__' }, pages: toRead.map((p) => p - 1) } }];\n} else {\n  const groups = [];\n  for (let i = 0; i < toRead.length && groups.length < MAX_CALLS; i += PAGES_PER_CALL) groups.push(toRead.slice(i, i + PAGES_PER_CALL));\n  // Gemini receives the PDF as image_url; GPT and other models receive it as a file\n  const isGemini = /gemini/i.test(OCR_MODEL);\n  const pdfPart = isGemini ? { type: 'image_url', image_url: { url: '__PDF_DATA_URL__' } }\n    : { type: 'file', file: { filename: 'study.pdf', file_data: '__PDF_DATA_URL__' } };\n  jobs = groups.map((g) => ({ pages: g, url: PORTKEY_URL + '/chat/completions',\n    body: { model: OCR_MODEL, ...(isGemini ? { temperature: 0 } : {}), max_tokens: MAX_ANSWER_TOKENS, messages: [\n      { role: 'system', content: OCR_INSTRUCTIONS },\n      { role: 'user', content: [\n        { type: 'text', text: `Transcribe page${g.length > 1 ? 's' : ''} ${g.join(', ')} of the attached PDF (${N} pages in total).` },\n        pdfPart ] } ] } }));\n}\nconst notSent = toRead.filter((p) => !jobs.some((j) => j.pages.includes(p)));\nreturn jobs.map((j, k) => ({ json: {\n  ...(k === 0 ? { ...base, pdf_data_url: pdfDataUrl, ocr_not_sent: notSent } : {}),\n  needs_ocr: true, ocr_url: j.url, ocr_pages_requested: j.pages, ocr_body: j.body,\n} }));\n"
+   },
+   "id": "51126c31-430e-40b5-8b37-40d3a230cf14",
+   "name": "Find Pages to Read",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    816,
+    768
+   ],
+   "notes": "Pages with no text layer are scans. Only those go to OCR. Set the Portkey OCR model at the top of the code."
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "leftValue": "={{ $json.needs_ocr }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       }
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "3ac660fe-bbe8-4fb7-bd75-61e016ef8029",
+   "name": "Any Pages to Read?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1008,
+    768
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.ocr_url }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.ocr_body).split('__PDF_DATA_URL__').join($('Find Pages to Read').first().json.pdf_data_url) }}",
+    "options": {
+     "timeout": 300000
+    }
+   },
+   "id": "1bf07993-2221-4563-bb64-d5a3886e5fab",
+   "name": "Read Pages with OCR",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1216,
+    672
+   ],
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 3000,
+   "onError": "continueRegularOutput",
+   "notes": "Portkey OCR. Credential: Header Auth, name x-portkey-api-key, value = Portkey key. Change the URL if your Portkey address is different."
+  },
+  {
+   "parameters": {
+    "jsCode": "// Puts the OCR text into the page texts.\n// Scanned or unreadable pages: the OCR text REPLACES the text layer. Pages with text inside images: it is ADDED after it.\n// Runs after OCR (one answer per call), or directly when no page needed OCR.\nconst calls = $('Find Pages to Read').all().map((x) => x.json);\nconst base = calls[0];\nconst pages = base.text.slice();\nconst reasons = base.read_reasons || {};\nconst toRead = base.pages_to_read || [];\nconst ocr_pages = [], problems = [];\nconst MARK = '[PAGE READ BY OCR - text read from the page image, small character errors are possible]\\n';\nconst put = (pageNo, text) => {\n  text = String(text ?? '').replace(/!\\[[^\\]]*\\]\\([^)]*\\)/g, '').trim();\n  if (!pageNo || !text || !toRead.includes(pageNo) || ocr_pages.includes(pageNo)) return;\n  const replace = reasons[pageNo] === 'scanned' || reasons[pageNo] === 'unreadable_text';\n  pages[pageNo - 1] = replace ? MARK + text : pages[pageNo - 1].trimEnd() + '\\n\\n' + MARK + text;\n  ocr_pages.push(pageNo);\n};\nif (toRead.length && base.needs_ocr) {\n  $input.all().forEach((it, i) => {\n    const resp = it.json || {};\n    const asked = (calls[i] && calls[i].ocr_pages_requested) || [];\n    if (resp.error) { problems.push(String(resp.error.message || resp.error.description || JSON.stringify(resp.error)).slice(0, 200)); return; }\n    if (Array.isArray(resp.pages) && resp.pages.length && resp.pages[0].markdown !== undefined) {      // Mistral OCR answer\n      const byIndex = resp.pages.every((g) => asked.includes(Number(g.index) + 1));\n      resp.pages.forEach((g, k) => put(byIndex ? Number(g.index) + 1 : asked[k], g.markdown));\n      return;\n    }\n    let content = resp.choices && resp.choices[0] && resp.choices[0].message ? resp.choices[0].message.content : null;   // vision model answer\n    if (Array.isArray(content)) content = content.map((c) => c.text || '').join('');\n    if (typeof content !== 'string') { problems.push('Unexpected answer for page ' + asked.join(', ') + '.'); return; }\n    content = content.replace(/^\\s*```[a-z]*\\s*/i, '').replace(/```\\s*$/, '');\n    // plain text with \"=== PAGE n ===\" lines; even a cut-off answer keeps the pages that are complete\n    const parts = content.split(/^[ \\t]*=+\\s*PAGE\\s+(\\d+)\\s*=+[ \\t]*$/gim);\n    if (parts.length >= 3) {\n      const got = [];\n      for (let k = 1; k + 1 < parts.length; k += 2) got.push([Number(parts[k]), parts[k + 1]]);\n      if (resp.choices[0].finish_reason === 'length') got.pop();               // the last page of a cut-off answer is incomplete\n      const byNumber = got.every(([n]) => asked.includes(n));\n      got.forEach(([n, t], k) => put(byNumber ? n : asked[k], t));\n      const cut = resp.choices[0].finish_reason === 'length' ? asked.filter((p) => !got.some(([n]) => n === p)) : [];\n      if (cut.length) problems.push('Answer cut off before page ' + cut.join(', ') + '.');\n      return;\n    }\n    let parsed = null;                                                        // older JSON answers are still accepted\n    try { parsed = JSON.parse(content); } catch (e) { parsed = null; }\n    const list = parsed && Array.isArray(parsed.pages) ? parsed.pages : null;\n    if (!list) { if (asked.length === 1) put(asked[0], content); else problems.push('Answer for page ' + asked.join(', ') + ' was not in the expected format.'); return; }\n    const byNumber = list.every((g) => asked.includes(Number(g.page)));\n    list.forEach((g, k) => put(byNumber ? Number(g.page) : asked[k], g.text ?? g.markdown));\n  });\n}\nconst missing = toRead.filter((p) => !ocr_pages.includes(p));\n// pages where a quote that is not found may be a reading problem, not a D2D error: scans and unreadable text that\n// were read, and EVERY page that should have been read but was not\nconst uncertain_pages = toRead.filter((p) => reasons[p] === 'scanned' || reasons[p] === 'unreadable_text' || !ocr_pages.includes(p));\nconst ocr_status = !toRead.length ? 'not needed' : !ocr_pages.length ? 'failed' : missing.length ? 'partial' : 'done';\nconst detail = [base.page_choice_note, base.ocr_skipped, (base.ocr_not_sent || []).length ? `Too many pages for OCR in n8n; not sent: page ${base.ocr_not_sent.join(', ')}.` : '',\n  missing.length && !base.ocr_skipped ? `No OCR text for page ${missing.join(', ')}.` : '', ...problems.slice(0, 3)].filter(Boolean).join(' ');\nconst { pdf_data_url, ocr_body, ocr_url, ocr_pages_requested, ocr_not_sent, needs_ocr, ocr_skipped, ...keep } = base;\nreturn [{ json: { ...keep, text: pages, ocr_pages: ocr_pages.sort((a, b) => a - b), uncertain_pages, ocr_status, ocr_detail: detail } }];\n"
+   },
+   "id": "11b8962a-07c0-4c79-bb92-e02ab67b04e5",
+   "name": "Merge Page Reading",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1408,
+    784
+   ]
+  },
+  {
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "d2d-validate",
+    "responseMode": "responseNode",
+    "options": {
+     "allowedOrigins": "*"
+    }
+   },
+   "id": "94b1e91e-f06a-4174-9b28-190c2778e146",
+   "name": "Validation Request",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.2,
+   "position": [
+    -96,
+    416
+   ],
+   "webhookId": "8cc5e51f-2ae2-438f-a44b-aef732c74458"
+  },
+  {
+   "parameters": {
+    "jsCode": "// Request from the web app: give it a job number right away, so it can ask for the result later.\nconst item = $input.first();\nconst job_id = 'job_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);\nconst body = item.json.body || {};\nreturn [{ json: { ...item.json, job_id, job_started_at: new Date().toISOString(), run_ai_confirmation: body.run_ai_confirmation || 'Yes' }, binary: item.binary }];\n"
+   },
+   "id": "9cde411b-f92b-43f1-8c44-6e970502b1c0",
+   "name": "Create Job",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    128,
+    416
+   ]
+  },
+  {
+   "parameters": {
+    "respondWith": "json",
+    "responseBody": "={{ JSON.stringify({ job_id: $json.job_id }) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Access-Control-Allow-Origin",
+        "value": "*"
+       }
+      ]
+     }
+    }
+   },
+   "id": "d37d5dc3-e3f4-4f14-a820-65a87895e6ed",
+   "name": "Send Job Number",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.5,
+   "position": [
+    336,
+    336
+   ]
+  },
+  {
+   "parameters": {
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": ""
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "job_id",
+       "id": "job_id",
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "status",
+       "id": "status",
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "report",
+       "id": "report",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "error",
+       "id": "error",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "files",
+       "id": "files",
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "files": "={{ Object.values($('Create Job').first().binary || {}).map((b) => b.fileName).join(' | ') }}",
+      "job_id": "={{ $('Create Job').first().json.job_id }}",
+      "status": "running"
+     }
+    },
+    "options": {}
+   },
+   "id": "9ee1edb8-0578-457e-9470-0697493e4ec3",
+   "name": "Register Job",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    560,
+    336
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "leftValue": "={{ $('Normalize Uploaded Files').first().json.job_id }}",
+       "operator": {
+        "operation": "notEmpty",
+        "singleValue": true,
+        "type": "string"
+       }
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "id": "42c19d83-ffd4-43ec-a64c-d0ad49499644",
+   "name": "From Validator Page?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2752,
+    720
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "list",
+     "value": ""
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "job_id",
+       "keyValue": "={{ $('Normalize Uploaded Files').first().json.job_id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "job_id",
+       "id": "job_id",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "status",
+       "id": "status",
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "report",
+       "id": "report",
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "error",
+       "id": "error",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      },
+      {
+       "canBeUsedToMatch": true,
+       "defaultMatch": false,
+       "display": true,
+       "displayName": "files",
+       "id": "files",
+       "removed": true,
+       "required": false,
+       "type": "string"
+      }
+     ],
+     "value": {
+      "report": "={{ JSON.stringify($json) }}",
+      "status": "done"
+     }
+    },
+    "options": {}
+   },
+   "id": "68718493-f709-4e5e-adf9-05df6d5abdd7",
+   "name": "Save Result for Validator Page",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2960,
+    624
+   ]
+  },
+  {
+   "id": "64e9def7-2b97-45c4-9395-bb33758d814b",
+   "name": "Format D2D Output",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2560,
+    720
+   ],
+   "parameters": {
+    "jsCode": "// Checks the FORMAT of the D2D output and returns it ready for the system that receives it.\n// - Already laid out field by field and complete: kept exactly as received (byte for byte).\n// - Otherwise: laid out one field per line (keeping D2D's own order and indentation style) and, when a JSON Schema\n//   was uploaded, the fields the schema defines but D2D left out are added as null. Fields not in the schema are kept.\n// No value is ever changed: numbers and texts are copied character by character, and a final check compares every\n// value with the original; if anything differs, the formatted file is not delivered.\nvar D2DFormat = (function () {\n  // ---------- 1. read the JSON keeping every number and text exactly as written\n  function parse(src) {\n    var i = 0, s = src.replace(/^\ufeff/, '');\n    function ws() { while (i < s.length && ' \\t\\r\\n'.indexOf(s[i]) >= 0) i++; }\n    function fail(m) { var line = s.slice(0, i).split('\\n').length; throw new Error(m + ' (line ' + line + ')'); }\n    function str() {\n      var st = i; i++;\n      while (i < s.length && s[i] !== '\"') { if (s[i] === '\\\\') i++; i++; }\n      if (i >= s.length) fail('A text value is not closed');\n      i++; var raw = s.slice(st, i); return { t: 'raw', raw: raw, str: JSON.parse(raw) };\n    }\n    function val() {\n      ws(); var c = s[i];\n      if (c === '{') {\n        i++; var e = []; ws();\n        if (s[i] === '}') { i++; return { t: 'obj', e: e }; }\n        for (;;) {\n          ws(); if (s[i] !== '\"') fail('Expected a field name');\n          var k = str(); ws(); if (s[i] !== ':') fail('Expected \":\" after a field name'); i++;\n          e.push({ kraw: k.raw, k: k.str, v: val() }); ws();\n          if (s[i] === ',') { i++; continue; } if (s[i] === '}') { i++; return { t: 'obj', e: e }; } fail('Expected \",\" or \"}\"');\n        }\n      }\n      if (c === '[') {\n        i++; var a = []; ws();\n        if (s[i] === ']') { i++; return { t: 'arr', a: a }; }\n        for (;;) { a.push(val()); ws(); if (s[i] === ',') { i++; continue; } if (s[i] === ']') { i++; return { t: 'arr', a: a }; } fail('Expected \",\" or \"]\"'); }\n      }\n      if (c === '\"') return str();\n      var m = /^(-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?|true|false|null)/.exec(s.slice(i, i + 400));\n      if (!m) fail('Unexpected character \"' + (c || 'end of file') + '\"');\n      i += m[0].length; return { t: 'raw', raw: m[0] };\n    }\n    var root = val(); ws(); if (i < s.length) fail('Extra content after the end of the JSON');\n    if (root.t === 'raw' && typeof root.str === 'string' && /^\\s*[\\[{]/.test(root.str)) return { root: parse(root.str).root, wasText: true };\n    return { root: root, wasText: false };\n  }\n\n  // ---------- 2. write it back, one field per line\n  var UNIT = '  ';\n  function write(n, ind) {\n    var pad = UNIT.repeat(ind + 1), end = UNIT.repeat(ind);\n    if (n.t === 'raw') return n.raw;\n    if (n.t === 'arr') return n.a.length ? '[\\n' + n.a.map(function (x) { return pad + write(x, ind + 1); }).join(',\\n') + '\\n' + end + ']' : '[]';\n    return n.e.length ? '{\\n' + n.e.map(function (x) { return pad + x.kraw + ': ' + write(x.v, ind + 1); }).join(',\\n') + '\\n' + end + '}' : '{}';\n  }\n\n  // ---------- 3. schema helpers ($ref, allOf, anyOf/oneOf with null)\n  function resolve(sc, rootSc, depth) {\n    depth = depth || 0;\n    if (!sc || typeof sc !== 'object' || depth > 20) return sc || {};\n    if (sc.$ref && /^#\\//.test(sc.$ref)) {\n      var t = sc.$ref.slice(2).split('/').reduce(function (o, k) { return o && o[k.replace(/~1/g, '/').replace(/~0/g, '~')]; }, rootSc);\n      return resolve(t, rootSc, depth + 1);\n    }\n    if (sc.allOf) { var m = { properties: {} }; sc.allOf.forEach(function (p) { p = resolve(p, rootSc, depth + 1); Object.assign(m.properties, p.properties || {}); if (p.items) m.items = p.items; }); return m; }\n    var alt = sc.anyOf || sc.oneOf;\n    if (alt) { var pick = alt.map(function (p) { return resolve(p, rootSc, depth + 1); }).find(function (p) { return p.properties || p.items; }); return pick || sc; }\n    return sc;\n  }\n\n  // ---------- 4. format with the schema\n  function format(text, schemaText, opt) {\n    opt = Object.assign({ addMissing: true }, opt || {});\n    var src0 = text.replace(/^\ufeff/, '');\n    var structured = /\\n[ \\t]+\"/.test(src0);                       // already laid out one field per line\n    var im = /\\n([ \\t]+)\"/.exec(src0);\n    UNIT = im ? (im[1][0] === '\\t' ? '\\t' : ' '.repeat(Math.min(im[1].length, 8))) : '  ';\n    var p = parse(text), root = p.root, rootSc = null, notes = [], added = [], extra = [];\n    if (p.wasText) notes.push('The file held the JSON as text inside quotes; it was unpacked.');\n    if (schemaText) {\n      try { rootSc = JSON.parse(schemaText); }\n      catch (e) { var m = schemaText.indexOf('{'); try { rootSc = m >= 0 ? JSON.parse(schemaText.slice(m, schemaText.lastIndexOf('}') + 1)) : null; } catch (e2) { rootSc = null; } }\n      if (!rootSc || !resolve(rootSc, rootSc).properties) { notes.push('The schema file is not a JSON Schema with fields; only the layout was fixed.'); rootSc = null; }\n    }\n    function walk(n, sc, path) {\n      sc = resolve(sc, rootSc);\n      if (n.t === 'arr') { var it = sc && sc.items; n.a = n.a.map(function (x, k) { return it ? walk(x, it, path + '[' + k + ']') : x; }); return n; }\n      if (n.t !== 'obj' || !sc || !sc.properties) return n;\n      var props = Object.keys(sc.properties), rank = {};\n      props.forEach(function (k, i) { rank[k] = i; });\n      var out = n.e.map(function (x) {                          // D2D's own order is kept\n        if (rank[x.k] === undefined) { extra.push(path ? path + '.' + x.k : x.k); return x; }\n        return { kraw: x.kraw, k: x.k, v: walk(x.v, sc.properties[x.k], path ? path + '.' + x.k : x.k) };\n      });\n      if (opt.addMissing) props.forEach(function (k) {\n        if (out.some(function (x) { return x.k === k; })) return;\n        var at = 0;                                                // after the last field that comes before it in the schema\n        out.forEach(function (x, i) { if (rank[x.k] !== undefined && rank[x.k] < rank[k]) at = i + 1; });\n        out.splice(at, 0, { kraw: JSON.stringify(k), k: k, v: { t: 'raw', raw: 'null' } });\n        added.push(path ? path + '.' + k : k);\n      });\n      n.e = out; return n;\n    }\n    var target = 'whole file';\n    if (rootSc) {\n      var rs = resolve(rootSc, rootSc), keys = root.t === 'obj' ? root.e.map(function (x) { return x.k; }) : [];\n      var hit = keys.filter(function (k) { return rs.properties[k]; }).length;\n      var resp = root.t === 'obj' && root.e.find(function (x) { return x.k === 'response'; });\n      if (resp && !rs.properties.response && hit === 0) { walk(resp.v, rootSc, ''); target = '\"response\" block'; }\n      else walk(root, rootSc, '');\n    }\n    var unchanged = structured && !added.length && !p.wasText;\n    var out = unchanged ? text : write(root, 0) + '\\n';\n    // ---------- 5. proof that no value changed: same data as the original once the added empty fields are removed\n    var a = JSON.parse(p.wasText ? JSON.parse(text.replace(/^\ufeff/, '')) : text.replace(/^\ufeff/, ''));\n    var b = JSON.parse(out), addedSet = {};\n    added.forEach(function (x) { addedSet[x] = 1; });\n    var base = target === '\"response\" block' ? function (x) { return x.response; } : function (x) { return x; };\n    function same(x, y, path) {\n      if (Array.isArray(x)) return Array.isArray(y) && x.length === y.length && x.every(function (v, k) { return same(v, y[k], path + '[' + k + ']'); });\n      if (x && typeof x === 'object') {\n        if (!y || typeof y !== 'object' || Array.isArray(y)) return false;\n        var ky = Object.keys(y).filter(function (k) { return !(addedSet[path ? path + '.' + k : k] && y[k] === null && !(k in x)); });\n        return Object.keys(x).length === ky.length && Object.keys(x).every(function (k) { return k in y && same(x[k], y[k], path ? path + '.' + k : k); });\n      }\n      return x === y;\n    }\n    var verified = target === '\"response\" block'\n      ? same(Object.assign({}, a, { response: null }), Object.assign({}, b, { response: null }), '') && same(base(a), base(b), '')\n      : same(a, b, '');\n    if (!verified) throw new Error('Safety check failed: the formatted file would not hold the same values. Nothing was changed.');\n    return { text: out, status: unchanged ? 'unchanged' : 'formatted', was_structured: structured, added: added, extra: rootSc ? extra : [], notes: notes, schemaUsed: !!rootSc, target: target, verified: verified };\n  }\n  return { format: format, parse: parse };\n})();\n\nconst report = $input.first().json;\nconst nf = $('Normalize Uploaded Files').first().json;\nlet formatted_output;\ntry {\n  const r = D2DFormat.format(String(nf.d2d_text ?? ''), nf.d2d_schema_text || null);\n  formatted_output = {\n    status: r.status,                                   // 'unchanged' or 'formatted'\n    file_name: nf.json_file_name || 'd2d_output.json',\n    schema_used: r.schemaUsed,\n    fields_added_as_null: r.added,\n    fields_not_in_schema_kept: r.extra.length,\n    notes: r.notes,\n    values_unchanged_check: 'passed',\n    text: r.text,\n  };\n} catch (e) {\n  formatted_output = { status: 'not_formatted', file_name: nf.json_file_name || null, error: String(e.message || e).slice(0, 300), text: null };\n}\nreturn [{ json: { ...report, formatted_output } }];\n"
+   }
+  }
+ ],
+ "connections": {
+  "Upload Study and D2D Output": {
+   "main": [
+    [
+     {
+      "node": "Normalize Uploaded Files",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalize Uploaded Files": {
+   "main": [
+    [
+     {
+      "node": "Read PDF Pages",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Read D2D JSON",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Combine PDF and JSON": {
+   "main": [
+    [
+     {
+      "node": "Stage 1 - Rule-Based Checks",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read D2D JSON": {
+   "main": [
+    [
+     {
+      "node": "Combine PDF and JSON",
+      "type": "main",
+      "index": 1
+     }
+    ]
+   ]
+  },
+  "Stage 1 - Rule-Based Checks": {
+   "main": [
+    [
+     {
+      "node": "Run AI Confirmation?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Run AI Confirmation?": {
+   "main": [
+    [
+     {
+      "node": "Stage 2 - AI Confirmation",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Select Report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Stage 2 - AI Confirmation": {
+   "main": [
+    [
+     {
+      "node": "Select Report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Create Visual Report": {
+   "main": [
+    [
+     {
+      "node": "Show Result",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read PDF Pages": {
+   "main": [
+    [
+     {
+      "node": "Find Pages to Read",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Create Job": {
+   "main": [
+    [
+     {
+      "node": "Send Job Number",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Normalize Uploaded Files",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Send Job Number": {
+   "main": [
+    [
+     {
+      "node": "Register Job",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Find Pages to Read": {
+   "main": [
+    [
+     {
+      "node": "Any Pages to Read?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Any Pages to Read?": {
+   "main": [
+    [
+     {
+      "node": "Read Pages with OCR",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Merge Page Reading",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Merge Page Reading": {
+   "main": [
+    [
+     {
+      "node": "Combine PDF and JSON",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Select Report": {
+   "main": [
+    [
+     {
+      "node": "Format D2D Output",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Format D2D Output": {
+   "main": [
+    [
+     {
+      "node": "From Validator Page?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Validation Request": {
+   "main": [
+    [
+     {
+      "node": "Create Job",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "From Validator Page?": {
+   "main": [
+    [
+     {
+      "node": "Save Result for Validator Page",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Create Visual Report",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Read Pages with OCR": {
+   "main": [
+    [
+     {
+      "node": "Merge Page Reading",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "binaryMode": "separate"
+ }
+}

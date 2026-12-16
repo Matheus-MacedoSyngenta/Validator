@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D2D Batch Validator</title><link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
+<body><header><div class="bar"><img src="/static/brand.png" alt="Syngenta"><span class="product">D2D Batch Validator</span><span class="local"><i></i> Local workspace</span></div>
+<nav aria-label="Workspace"><a href="#new">New batch</a><a href="#manifest">File pairs</a><a href="#batches">Batch history</a><a href="#batch">Current batch</a></nav></header>
+<main><div id="notice" role="status" hidden></div>
+<section id="new" hidden>
+  <div class="setup-title">
+    <h1>New batch</h1>
+    <p>Prepare the study reports and extractions you want to validate together.</p>
+  </div>
+  <form id="create" class="setup-layout">
+    <div class="setup-sheet">
+      <section class="setup-section" aria-labelledby="sourcesTitle">
+        <h2 id="sourcesTitle">Study sources</h2>
+        <label class="source-label" for="sourceMethod">How would you like to send this batch?</label>
+        <select id="sourceMethod" aria-controls="sourceInstructions uploadPanel zipPanel folderPanel">
+          <option value="upload">Upload files</option>
+          <option value="zip">ZIP archives</option>
+          <option value="folder">Local or synced folders</option>
+          <option value="network">Network share (UNC)</option>
+        </select>
+        <p id="sourceInstructions" class="setup-help" aria-live="polite" hidden></p>
+        <div id="uploadPanel">
+          <p class="setup-help">Select your study reports and the matching D2D outputs together.</p>
+          <label class="drop" id="drop">
+            <strong>Drop study files here</strong>
+            <span class="browse">Choose files</span>
+            <input id="files" type="file" multiple title="Choose study files" aria-label="Choose study reports and D2D outputs">
+          </label>
+          <details class="source-help"><summary>Supported file types</summary><p>PDF, Word, TIF, JPG or PNG for studies. JSON or TXT containing JSON for D2D outputs.</p></details>
+        </div>
+        <div id="zipPanel" hidden>
+          <p class="setup-help">Drop the ZIP containing your study reports and D2D outputs below. For SharePoint, download the batch folder and use the ZIP as downloaded. Subfolders are included.</p>
+          <label class="drop">
+            <strong>Drop ZIP archives here</strong>
+            <span class="browse">Choose ZIP archives</span>
+            <input id="archives" type="file" accept=".zip,application/zip" multiple aria-label="Choose ZIP archives" title="Choose ZIP archives">
+          </label>
+        </div>
+        <div id="folderPanel" hidden>
+          <p class="setup-help" id="folderHelp">Open the study folder in File Explorer, click the address bar and copy the full path. Paste one folder per line below.</p>
+          <label for="folders">Folder paths</label>
+          <textarea id="folders" rows="3" spellcheck="false" aria-describedby="folderHelp folderScope" placeholder="C:\Studies\January\PDFs&#10;C:\Studies\January\D2D outputs"></textarea>
+          <p id="folderScope" class="setup-help">Subfolders are included. If your PDFs and JSONs share a parent folder, paste its path once.</p>
+        </div>
+      </section>
+      <section class="setup-section" aria-labelledby="schemaTitle">
+        <h2 id="schemaTitle">Extraction schema</h2>
+        <p class="setup-help" id="schemaHelp">Choose the schema or prompt that Doc2Data used to produce these outputs. One file applies to the whole batch.</p>
+        <div class="schema-picker">
+          <div class="schema-attachment"><strong id="schemaName">No file attached</strong><small>JSON schema or TXT / Markdown prompt</small></div>
+          <label class="schema-action"><span id="schemaAction">Attach file</span><input id="schema" type="file" accept=".json,.txt,.md" aria-label="Choose extraction schema or prompt" title="Choose extraction schema or prompt" aria-describedby="schemaHelp" required></label>
+        </div>
+      </section>
+    </div>
+    <aside class="setup-preview" aria-labelledby="previewTitle">
+      <h2 id="previewTitle">Batch preview</h2>
+      <dl class="preview-list" aria-live="polite">
+        <dt id="sourceLabel">Study files</dt><dd id="sourcePreview">No files selected</dd>
+        <dt>Extraction schema</dt><dd id="schemaPreview">No schema selected</dd>
+      </dl>
+      <div class="preview-next">
+        <h3>Review file pairs next</h3>
+        <p>Creating the manifest copies your inputs and shows the proposed PDF and JSON pairs. Validation starts after you approve the pairs and select Run batch.</p>
+        <button class="primary" id="createBtn">Create manifest</button>
+      </div>
+    </aside>
+  </form>
+</section>
+<section id="manifest" hidden></section><section id="batches" hidden></section><section id="batch" hidden></section></main>
+<dialog id="review" aria-labelledby="reviewTitle"><form method="dialog"><button class="close" aria-label="Close review">×</button></form><div id="reviewBody"></div></dialog>
+</body></html>

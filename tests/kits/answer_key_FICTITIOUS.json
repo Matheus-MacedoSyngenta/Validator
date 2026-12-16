@@ -1,0 +1,71 @@
+{
+  "description": "What the validator MUST find. Everything not listed here is correct and must be approved.",
+  "planted_errors": [
+    {
+      "field_path": "study.glp.pdf_page",
+      "expected_status": "evidence_mismatch",
+      "correct_page": 2,
+      "reason": "The quote exists, but on page 2, not page 1."
+    },
+    {
+      "field_path": "study.test_notes",
+      "expected_status": "missing_extraction",
+      "correct_page": 3,
+      "reason": "Temperature deviation (21.5 °C) described in section 4 was not extracted."
+    },
+    {
+      "field_path": "conditions[COND-03]",
+      "expected_status": "unsupported_value",
+      "correct_page": 3,
+      "reason": "PDF says 'Total hardness was not determined'. The cited quote does not exist."
+    },
+    {
+      "field_path": "measured_concentrations[MC-02].determined_concentration_literal",
+      "expected_status": "wrong_mapping",
+      "correct_page": 4,
+      "reason": "24.6 is the 0 h value. The 48 h value is 11.0."
+    },
+    {
+      "field_path": "measured_concentrations[MC-03].treatment_group_id",
+      "expected_status": "broken_reference",
+      "correct_page": 4,
+      "reason": "GRP-09 does not exist in treatment_groups. The rule-based check (no AI) must catch it."
+    },
+    {
+      "field_path": "biological_observations[OBS-02].response_value_numeric",
+      "expected_status": "incorrect_value",
+      "correct_page": 5,
+      "reason": "Rep B at 50 mg/L has 4 immobile, not 3."
+    },
+    {
+      "field_path": "statistical_methods[STAT-01].method_name",
+      "expected_status": "incorrect_value",
+      "correct_page": 3,
+      "reason": "The method is probit analysis, not moving average."
+    },
+    {
+      "field_path": "derived_endpoints[EP-01].result_qualifier",
+      "expected_status": "incomplete_extraction",
+      "correct_page": 6,
+      "reason": "Lost the '>' qualifier. Correct: >100 mg/L."
+    },
+    {
+      "field_path": "derived_endpoints[EP-02].concentration_basis",
+      "expected_status": "incorrect_value",
+      "correct_page": 6,
+      "reason": "Basis is mean measured, not nominal."
+    },
+    {
+      "field_path": "derived_endpoints[EP-02].lower/upper_confidence_limit",
+      "expected_status": "missing_extraction",
+      "correct_page": 6,
+      "reason": "95% CI = 31.2 - 47.1 mg/L was omitted."
+    },
+    {
+      "field_path": "derived_endpoints[EP-03].result_literal",
+      "expected_status": "incorrect_value",
+      "correct_page": 6,
+      "reason": "NOEC = 12.5 mg/L (9.6 mean measured), not 25."
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+ "AdministrativeData": {
+  "Endpoint": "short-term toxicity to fish",
+  "StudyResultType": "experimental study",
+  "Reliability": "1 (reliable without restriction)",
+  "StudyPeriodStartDate": "12 March 2024",
+  "StudyPeriodEndDate": "14 March 2024"
+ },
+ "MaterialsAndMethods": {
+  "Guideline": [
+   {
+    "Qualifier": "according to guideline",
+    "Guideline": "OECD Guideline 202 (Daphnia sp. Acute Immobilisation Test)",
+    "Deviation": "no"
+   }
+  ],
+  "GLPComplianceStatement": "yes",
+  "TestMaterials": {
+   "TestMaterialInformation": {
+    "material_id": "MAT-1",
+    "batch": "LOT-77B",
+    "Name": "FICTA-001 Technical"
+   }
+  },
+  "SamplingAndAnalysis": {
+   "AnalyticalMonitoring": "yes"
+  },
+  "StudyDesign": {
+   "TestType": "static",
+   "LimitTest": "no",
+   "TotalExposureDuration": {
+    "value": "48",
+    "unitOfMeasure": "h"
+   }
+  },
+  "TestConditions": {
+   "Hardness": "250 mg/L as CaCO3",
+   "TestTemperature": "20.0 - 21.5 °C",
+   "Ph": "7.6 - 7.9",
+   "DissolvedOxygen": "8.1 - 8.8 mg/L"
+  }
+ },
+ "ResultsAndDiscussion": {
+  "EffectConcentrations": [
+   {
+    "KeyResult": true,
+    "Duration": {
+     "value": "48",
+     "unitOfMeasure": "h"
+    },
+    "Endpoint": "EC50",
+    "EffectConc": {
+     "lowerQualifier": null,
+     "lowerValue": "38.4",
+     "upperQualifier": null,
+     "upperValue": null,
+     "unitOfMeasure": "mg/L"
+    },
+    "ConfInterval": {
+     "lowerQualifier": null,
+     "lowerValue": "31.2",
+     "upperQualifier": null,
+     "upperValue": "47.1"
+    },
+    "NominalMeasured": "nominal",
+    "ConcBasedOn": "test mat.",
+    "BasisForEffect": "mobility",
+    "RemarksOnResults": null
+   },
+   {
+    "KeyResult": false,
+    "Duration": {
+     "value": "24",
+     "unitOfMeasure": "h"
+    },
+    "Endpoint": "EC50",
+    "EffectConc": {
+     "lowerQualifier": null,
+     "lowerValue": "100",
+     "upperQualifier": null,
+     "upperValue": null,
+     "unitOfMeasure": "mg/l"
+    },
+    "ConfInterval": {
+     "lowerQualifier": null,
+     "lowerValue": null,
+     "upperQualifier": null,
+     "upperValue": null
+    },
+    "NominalMeasured": "nominal",
+    "ConcBasedOn": "test mat.",
+    "BasisForEffect": "mobility",
+    "RemarksOnResults": null
+   }
+  ]
+ },
+ "ApplicantSummaryAndConclusion": {
+  "ValidityCriteria": [
+   {
+    "ValidityCriteria": "control immobilisation not more than 10%",
+    "ObservedValue": "0%",
+    "ValidityCriteriaFulfilled": "yes"
+   }
+  ]
+ }
+}

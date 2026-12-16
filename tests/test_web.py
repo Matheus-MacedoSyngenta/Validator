@@ -1,0 +1,139 @@
+"""Local pilot API acceptance using fictitious study files."""
+import io
+import json
+import time
+from pathlib import Path
+
+import pytest
+import respx
+from fastapi.testclient import TestClient
+from openpyxl import load_workbook
+
+from d2dv.config.settings import load_settings
+from d2dv.engine.store import approved_inputs
+from d2dv.web.app import create_app
+from test_batch_outputs import simulated
+from test_engine import prepare
+from test_rules import KITS, ROOT
+
+
+def test_exclude_and_local_origin(tmp_path: Path) -> None:
+    folder = prepare(tmp_path, 2, approve=False)
+    with TestClient(create_app(folder.parent), base_url="http://127.0.0.1") as web:
+        api = "/api/batches/" + folder.name
+        assert web.post(api + "/approve", json={}, headers={"Origin": "https://other.example"}).status_code == 403
+        assert web.put("/api/uploads", params={"name": "../invalid.pdf"}, content=b"data").status_code == 400
+        assert web.post(api + "/commands", json={"action":"run"}).status_code == 409
+        result = web.post(api + "/approve", json={"exclude":["STY0002"]})
+        assert result.json()["approved_studies"] == ["STY0001"]
+        assert approved_inputs(folder)[1] == ["STY0001"]
+        assert web.post(api + "/commands", json={"action":"cancel"}).status_code == 202
+        assert web.get(api).json()["state"] == "cancelled"
+        assert web.post(api + "/commands", json={"action":"run"}).status_code == 409
+
+
+def test_upload_run_review_and_export(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PORTKEY_API_KEY", "offline-web-kit")
+    config = ROOT / "config/settings.yaml"
+    with TestClient(create_app(tmp_path / "batches", config), base_url="http://127.0.0.1") as web:
+        def upload(name: str, source: str) -> str:
+            return web.put("/api/uploads", params={"name":name}, content=(KITS/source).read_bytes()).json()["upload"]
+
+        files = [upload("fixture.pdf","study_FICTITIOUS_FICTA-001.pdf"),
+                 upload("fixture_output.json","sispa_output_FICTITIOUS.json")]
+        result = web.post("/api/batches", json={"uploads":files, "schema_upload":upload("schema.json","sispa_schema.json")})
+        bid = result.json()["batch_id"]
+        api = "/api/batches/" + bid
+        assert web.get("/api/batches").json()[0]["state"] == "awaiting_approval"
+        assert web.get(api+"/manifest").json()["rows"]
+        assert web.post(api+"/approve",json={"include_medium":True}).is_success
+        with respx.mock(assert_all_mocked=False) as router:
+            router.post(str(load_settings(config).portkey.base_url)+"/chat/completions").mock(side_effect=simulated)
+            assert web.post(api+"/commands", json={"action":"run"}).is_success
+            for _ in range(200):
+                time.sleep(.1)
+                s = web.get(api).json()
+                if s["state"] == "completed" or s["error"]:
+                    break
+        assert s["counts"] == {"completed":1}, s
+        assert web.get(api+"/views/summary").json()["totals"]["REVIEW"] == 1
+        data = web.get(api+"/views/detailed").json()
+        row = next(r for r in data["review_queue"] if r["critical"] and r["outcome"] == "review")
+        field = row["field"]
+        history = api+"/history/STY0001"
+        report = web.get(api+"/studies/STY0001/report").content
+        assert web.get(api+"/studies/STY0001/organized").is_success
+        assert json.loads(report)["study_code"] == "STY0001"
+        assert "Final - Stage 1" in web.get("/viewer/"+bid+"/STY0001").text
+        h = web.get(history,params={"field":field}).json()
+        payload = dict(study="STY0001",field=field,report_hash=h["report_hash"],revision=0,
+                       reviewer="Kit reviewer",role="reviewer",note="Kit assessment",action="Validator wrong")
+        def save(**changes) -> None:
+            payload.update(changes)
+            r = web.post(api+"/reviews",json=payload)
+            assert r.is_success, r.text
+            payload["revision"] = r.json()["revision"]
+        save()
+        state = web.get(api+"/reviews").json()
+        assert state["marks"][0]["mark"] == "Pending specialist" and state["metrics"]["adjudicated"] == 0
+        assert web.post(api+"/reviews",json={**payload,"revision":0}).status_code == 409
+        assert web.post(api+"/reviews",json={**payload,"action":"Confirm"}).status_code == 409
+        save(action="Confirm",role="specialist",reviewer="Kit specialist")
+        assert web.get(api+"/reviews").json()["metrics"]["false_error_rate_pct"] == 100
+        with io.BytesIO(web.get(api+"/excel").content) as stream:
+            book = load_workbook(stream, read_only=True)
+            rows = list(book["Review queue"].values)
+            assert any(r[rows[0].index("Mark")] == "Validator wrong" for r in rows[1:])
+            book.close()
+        save(action="Undo")
+        assert web.get(api+"/reviews").json()["marks"][0]["mark"] == "Pending specialist"
+        save(action="Undo")
+        assert web.get(api+"/reviews").json()["marks"][0]["mark"] is None
+        save(action="Not sure")
+        save(action="Error confirmed")
+        assert web.get(api+"/reviews").json()["metrics"] == {"adjudicated":1,"validator_wrong":0,"false_error_rate_pct":0}
+        assert len(web.get(history, params={"field":field}).json()["events"]) == 6
+        assert web.get(api+"/studies/STY0001/report").content == report
+
+
+def test_declared_pairs_from_producer(tmp_path: Path) -> None:
+    root = tmp_path / "batches"
+    with TestClient(create_app(root), base_url="http://127.0.0.1") as web:
+        def upload(name: str, content: bytes) -> str:
+            return web.put("/api/uploads", params={"name": name}, content=content).json()["upload"]
+
+        pdf = (KITS / "study_FICTITIOUS_FICTA-001.pdf").read_bytes()
+        alpha = upload("alpha.pdf", pdf)
+        beta = upload("beta.pdf", pdf + b"\n")
+        first = upload("alpha.json", b'{"name":"first"}')
+        second = upload("beta.json", b'{"name":"second"}')
+        schema = upload("schema.json", (KITS / "sispa_schema.json").read_bytes())
+        pairs = [{"study": alpha, "output": second}, {"study": beta, "output": first}]
+        for invalid in ([pairs[0], pairs[0]], [{"study": second, "output": alpha}]):
+            assert web.post("/api/batches", json={"schema_upload": schema, "pairs": invalid}).status_code == 400
+            assert web.get("/api/batches").json() == []
+        payload = {"schema_upload": schema, "pairs": pairs}
+        result = web.post("/api/batches", json=payload)
+        assert result.status_code == 201, result.text
+        api = "/api/batches/" + result.json()["batch_id"]
+        manifest = web.get(api + "/manifest").json()
+        assert manifest["approval"] is None
+        assert [(r["original_pdf_name"], r["original_output_name"], r["paired_by"]) for r in manifest["rows"]
+                if r["kind"] == "pair"] == [("alpha.pdf", "beta.json", "producer manifest"),
+                                             ("beta.pdf", "alpha.json", "producer manifest")]
+        assert web.post(api + "/commands", json={"action": "run"}).status_code == 409
+        assert web.post("/api/batches", json=payload).status_code == 400
+        assert web.post(api + "/approve", json={}).json()["approved_studies"] == ["STY0001", "STY0002"]
+
+
+def test_local_delivery_sender(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from submit_d2d_batch import submit
+
+    delivery = tmp_path / "delivery.json"
+    delivery.write_text(json.dumps({"schema_file": str(KITS / "sispa_schema.json"), "pairs": [
+        {"study": str(KITS / "study_FICTITIOUS_FICTA-001.pdf"), "output": str(KITS / "sispa_output_FICTITIOUS.json")}
+    ]}))
+    with TestClient(create_app(tmp_path / "batches"), base_url="http://127.0.0.1") as web:
+        bid = submit(delivery, web)
+        assert web.get("/api/batches/" + bid).json()["state"] == "awaiting_approval"

@@ -1,0 +1,143 @@
+[
+ {
+  "unit_index": 0,
+  "record_path": "(document level)",
+  "owner_path": "",
+  "record_family": "(document level)",
+  "record_json": "{\n  \"StudyID\": \"FX-2024-0117\",\n  \"LaboratoryName\": \"Exemplo Ecotox Laboratories Ltd.\",\n  \"Date\": \"14 March 2024\",\n  \"ReferenceProtocol\": \"OECD Guideline for the Testing of Chemicals No. 203 (2019)\",\n  \"ExecutiveSummary\": \"The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.\",\n  \"Temperature\": \"25 °C\",\n  \"StudyPeriod\": \"48 hours\",\n  \"TestResultDescription\": \"48-hour EC50\",\n  \"ObservedValue\": \"38.4 mg/L\",\n  \"StudyDirector\": null\n}",
+  "linked_records_json": "(none)",
+  "fields_to_check": [
+   "StudyID",
+   "LaboratoryName",
+   "Date",
+   "ReferenceProtocol",
+   "ExecutiveSummary",
+   "Temperature",
+   "StudyPeriod",
+   "TestResultDescription",
+   "ObservedValue",
+   "StudyDirector"
+  ],
+  "fields_list_text": "1. field: StudyID\n   value: \"FX-2024-0117\"\n   definition: Definition: Populate with the unique study identifier. Accept Study ID and also Study Number, Study No., or No. do Estudo when they clearly identify the report. Helptext: Extract the primary study-level identifier exactly as written. Prefer values in the header block or quality assurance statement when repeated. Potential example values: 109885 Study No.: 109885 ST-2024-00157 Accuracy controls: Accept Study Number as a synonym for Study ID. Reject Batch, Test Item, Reference Substance, and archive numbers. If the same study number repeats across pages, return one normalized value only.\n2. field: LaboratoryName\n   value: \"Exemplo Ecotox Laboratories Ltd.\"\n   definition: Definition: Populate with the testing facility name responsible for the report. Helptext: Extract the full facility name exactly as shown, exclude site and city when part of the same field. Potential example values: GLP Testing Facility EZA, ABC Analytical Laboratories Ltda. Accuracy controls: Prefer labels Test Facility, Testing Facility, Laboratory Name, Nome do Laboratório. Reject Sponsor and Study Director. If the field spans multiple lines, join them into one value.\n3. field: Date\n   value: \"14 March 2024\"\n   definition: Definition: Populate only whit the study completion date when it is clear. If the study completion date is generic Date, prefer the report-level completion/finalization date in the header block. Helptext: Extract the date exactly as written and preserve its format. Potential example values: 13-MAR-2003 27-JAN-2003 24-FEB-2003 Accuracy controls: Prefer Study Completion Date over Study Initiation Date, Experimental Starting Date, Experimental Completion Date, and Date of Signature, unless your downstream schema asks for one of those specifically. If multiple dates exist and the target field is just Date, mark low confidence or require a date-type mapping rule.\n4. field: ReferenceProtocol\n   value: \"OECD Guideline for the Testing of Chemicals No. 203 (2019)\"\n   definition: Definition: Populate with the primary method/guideline governing the study. Helptext: Extract the exact protocol or guideline reference, including number/version if present. Potential example values: OECD guideline 113 OECD Test Guideline 105 OECD TG 122 AW-222/1 only if explicitly labeled as the governing method or protocol Accuracy controls: Prefer according to OECD guideline 113, Reference protocol, Guideline, Test Guideline. Do not confuse analytical method IDs like AW-222/1 with the main reference protocol unless the document explicitly maps them that way.\n5. field: ExecutiveSummary\n   value: \"The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.\"\n   definition: Definition: Populate this field when the report contains an explicit Executive Summary section, or a functionally equivalent high-level summary section that summarizes the study results and conclusions. Accepted section titles: Executive Summary Summary and Conclusion Summary and Conclusions Summary Conclusions and Summary close OCR variants of these headings Extraction instructions: Prefer an explicit Executive Summary heading when present. If not present, accept the first section that clearly serves as the report-level summary of results and conclusions. Extract only the narrative text under that heading. If a table appears inside that section, exclude the table and continue only with narr\n6. field: Temperature\n   value: \"25 °C\"\n   definition: Definition: Populate with the primary target condition temperature only when it is explicitly tied to the study condition of interest. Helptext: Extract the temperature exactly as written. Potential example values: 54°C 25 °C -10°C Accuracy controls: Prefer the target study condition in the title or dedicated condition field, such as 2 weeks/54°C. Reject control/reference storage temperatures like below -10°C unless the field explicitly asks for the reference condition. Reject tolerance-only values like +/- 2 °C unless no actual target temperature is present.\n7. field: StudyPeriod\n   value: \"48 hours\"\n   definition: Definition: Populate with the study duration, storage period, exposure period, or other relevant time interval explicitly tied to the target field, preserving the unit exactly as written in the report. Extraction instructions: Extract the duration exactly as written in the source. Preserve the original unit and wording. Accept values expressed in days, weeks, months, hours, dias, semanas, meses, or similar period terms. If the report states the duration as a phrase, capture the phrase exactly. If the field contains a range or multiple intervals, capture the full expression exactly as written. Do not convert units during extraction. Do not derive duration from start and end dates unless your \n8. field: TestResultDescription\n   value: \"48-hour EC50\"\n   definition: Definition: Populate with the exact description of the measured analyte, property, endpoint, or result row label associated with the reported test result. Extraction instructions: Extract the row label, result label, or measurement description exactly as written. Prefer the description directly attached to the reported test sample result. Preserve chemical names, codes, and formatting. If the value appears in a table, extract the left-side row label or equivalent descriptor tied to the numeric result. If the description spans multiple lines, join them into one continuous value without rewriting. Do not summarize or normalize the description. Do not replace the source wording with a generic l\n9. field: ObservedValue\n   value: \"38.4 mg/L\"\n   definition: Definition: Populate with the exact reported value corresponding to the extracted test result description for the target test sample. Extraction instructions: Extract the reported value exactly as written. Preserve decimal separators exactly as shown, including comma or dot. Preserve the unit or percent sign if present. If the value appears in a table, extract the cell corresponding to the test result description and the target sample/result column. Prefer the value for the test sample after storage or the primary study condition. Do not calculate, infer, transform, or normalize the value. Do not convert percentages to fractions or vice versa. Do not derive degradation or change from this va\n10. field: StudyDirector\n   value: null\n   definition: Definition: Populate with the name of the person explicitly identified as the study director in the report. Extraction instructions: Extract the study director name exactly as written. Prefer the value directly associated with labels such as Study Director, or equivalent. Preserve initials, titles, punctuation, accents, and surname formatting exactly as shown. If the study director appears in multiple places, prefer the value in the main study identification block. If one occurrence shows initials and another shows the full name for the same person, prefer the fuller version when it is clearly the same person. If the report lists a signature line and a header field for the study director, pr",
+  "n_fields_for_ai": 10,
+  "inventory": [
+   {
+    "field_path": "StudyID",
+    "owner": "",
+    "field": "StudyID",
+    "value": "FX-2024-0117",
+    "definition": "Definition: Populate with the unique study identifier. Accept Study ID and also Study Number, Study No., or No. do Estudo when they clearly identify the report. Helptext: Extract the primary study-level identifier exactly as written. Prefer values in the header block or quality assurance statement when repeated. Potential example values: 109885 Study No.: 109885 ST-2024-00157 Accuracy controls: Accept Study Number as a synonym for Study ID. Reject Batch, Test Item, Reference Substance, and archive numbers. If the same study number repeats across pages, return one normalized value only.",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "LaboratoryName",
+    "owner": "",
+    "field": "LaboratoryName",
+    "value": "Exemplo Ecotox Laboratories Ltd.",
+    "definition": "Definition: Populate with the testing facility name responsible for the report. Helptext: Extract the full facility name exactly as shown, exclude site and city when part of the same field. Potential example values: GLP Testing Facility EZA, ABC Analytical Laboratories Ltda. Accuracy controls: Prefer labels Test Facility, Testing Facility, Laboratory Name, Nome do Laboratório. Reject Sponsor and Study Director. If the field spans multiple lines, join them into one value.",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "Date",
+    "owner": "",
+    "field": "Date",
+    "value": "14 March 2024",
+    "definition": "Definition: Populate only whit the study completion date when it is clear. If the study completion date is generic Date, prefer the report-level completion/finalization date in the header block. Helptext: Extract the date exactly as written and preserve its format. Potential example values: 13-MAR-2003 27-JAN-2003 24-FEB-2003 Accuracy controls: Prefer Study Completion Date over Study Initiation Date, Experimental Starting Date, Experimental Completion Date, and Date of Signature, unless your downstream schema asks for one of those specifically. If multiple dates exist and the target field is just Date, mark low confidence or require a date-type mapping rule.",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "ReferenceProtocol",
+    "owner": "",
+    "field": "ReferenceProtocol",
+    "value": "OECD Guideline for the Testing of Chemicals No. 203 (2019)",
+    "definition": "Definition: Populate with the primary method/guideline governing the study. Helptext: Extract the exact protocol or guideline reference, including number/version if present. Potential example values: OECD guideline 113 OECD Test Guideline 105 OECD TG 122 AW-222/1 only if explicitly labeled as the governing method or protocol Accuracy controls: Prefer according to OECD guideline 113, Reference protocol, Guideline, Test Guideline. Do not confuse analytical method IDs like AW-222/1 with the main reference protocol unless the document explicitly maps them that way.",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "ExecutiveSummary",
+    "owner": "",
+    "field": "ExecutiveSummary",
+    "value": "The acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static test.",
+    "definition": "Definition: Populate this field when the report contains an explicit Executive Summary section, or a functionally equivalent high-level summary section that summarizes the study results and conclusions. Accepted section titles: Executive Summary Summary and Conclusion Summary and Conclusions Summary Conclusions and Summary close OCR variants of these headings Extraction instructions: Prefer an explicit Executive Summary heading when present. If not present, accept the first section that clearly serves as the report-level summary of results and conclusions. Extract only the narrative text under that heading. If a table appears inside that section, exclude the table and continue only with narr",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "Temperature",
+    "owner": "",
+    "field": "Temperature",
+    "value": "25 °C",
+    "definition": "Definition: Populate with the primary target condition temperature only when it is explicitly tied to the study condition of interest. Helptext: Extract the temperature exactly as written. Potential example values: 54°C 25 °C -10°C Accuracy controls: Prefer the target study condition in the title or dedicated condition field, such as 2 weeks/54°C. Reject control/reference storage temperatures like below -10°C unless the field explicitly asks for the reference condition. Reject tolerance-only values like +/- 2 °C unless no actual target temperature is present.",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "StudyPeriod",
+    "owner": "",
+    "field": "StudyPeriod",
+    "value": "48 hours",
+    "definition": "Definition: Populate with the study duration, storage period, exposure period, or other relevant time interval explicitly tied to the target field, preserving the unit exactly as written in the report. Extraction instructions: Extract the duration exactly as written in the source. Preserve the original unit and wording. Accept values expressed in days, weeks, months, hours, dias, semanas, meses, or similar period terms. If the report states the duration as a phrase, capture the phrase exactly. If the field contains a range or multiple intervals, capture the full expression exactly as written. Do not convert units during extraction. Do not derive duration from start and end dates unless your ",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "TestResultDescription",
+    "owner": "",
+    "field": "TestResultDescription",
+    "value": "48-hour EC50",
+    "definition": "Definition: Populate with the exact description of the measured analyte, property, endpoint, or result row label associated with the reported test result. Extraction instructions: Extract the row label, result label, or measurement description exactly as written. Prefer the description directly attached to the reported test sample result. Preserve chemical names, codes, and formatting. If the value appears in a table, extract the left-side row label or equivalent descriptor tied to the numeric result. If the description spans multiple lines, join them into one continuous value without rewriting. Do not summarize or normalize the description. Do not replace the source wording with a generic l",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "ObservedValue",
+    "owner": "",
+    "field": "ObservedValue",
+    "value": "38.4 mg/L",
+    "definition": "Definition: Populate with the exact reported value corresponding to the extracted test result description for the target test sample. Extraction instructions: Extract the reported value exactly as written. Preserve decimal separators exactly as shown, including comma or dot. Preserve the unit or percent sign if present. If the value appears in a table, extract the cell corresponding to the test result description and the target sample/result column. Prefer the value for the test sample after storage or the primary study condition. Do not calculate, infer, transform, or normalize the value. Do not convert percentages to fractions or vice versa. Do not derive degradation or change from this va",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   },
+   {
+    "field_path": "StudyDirector",
+    "owner": "",
+    "field": "StudyDirector",
+    "value": null,
+    "definition": "Definition: Populate with the name of the person explicitly identified as the study director in the report. Extraction instructions: Extract the study director name exactly as written. Prefer the value directly associated with labels such as Study Director, or equivalent. Preserve initials, titles, punctuation, accents, and surname formatting exactly as shown. If the study director appears in multiple places, prefer the value in the main study identification block. If one occurrence shows initials and another shows the full name for the same person, prefer the fuller version when it is clearly the same person. If the report lists a signature line and a header field for the study director, pr",
+    "allowed": null,
+    "rule_findings": [],
+    "checked_by": "ai"
+   }
+  ],
+  "pages_provided": [
+   1,
+   2,
+   3
+  ],
+  "page_selection": "pages where its values appear",
+  "context_truncated": false,
+  "page_context": "=== PDF PAGE 1 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 1 of 6\nFINAL REPORT\nFICTA-001 Technical (90% w/w): Acute Immobilisation Test with\nDaphnia magna\nReport Number: FX-2024-0117\nTest Item: FICTA-001 Technical, batch LOT-77B, purity 90.0% w/w\nGuideline: OECD Guideline for the Testing of Chemicals No. 202 (2004)\nTest Facility: Exemplo Ecotox Laboratories Ltd., Fictional City\nSponsor: Demo Crop Sciences Inc.\nStudy Director: Dr. A. Placeholder\nExperimental start date: 12 March 2024\nExperimental completion date: 14 March 2024\nReport date: 30 April 2024\nThis document is fictitious and was created only to test validation software.\n\n\n=== PDF PAGE 2 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 2 of 6\n1. Statement of GLP Compliance\nThis study was conducted in compliance with the OECD Principles of Good Laboratory Practice (as\nrevised in 1997). There were no deviations from GLP that affected the integrity of the study.\n2. Summary\nThe acute toxicity of FICTA-001 Technical to Daphnia magna was determined in a 48-hour static\ntest. Daphnids (less than 24 hours old) were exposed to nominal concentrations of 6.25, 12.5, 25,\n50 and 100 mg/L and a dilution water control. Four replicates of five daphnids were used per\ntreatment.\nAnalytical verification showed that measured concentrations declined during the test (mean\nmeasured values 71-83% of nominal). Therefore, all endpoints are based on mean measured\nconcentrations.\nThe 24-hour EC50 was >100 mg/L (nominal; highest concentration tested). The 48-hour EC50 was\n38.4 mg/L (95% confidence interval: 31.2 - 47.1 mg/L) based on mean measured concentrations.\nThe 48-hour NOEC was 12.5 mg/L (nominal), corresponding to 9.6 mg/L mean measured.\n\n\n=== PDF PAGE 3 ===\nFICTITIOUS TEST DOCUMENT - Report No. FX-2024-0117 - not a real study\nPage 3 of 6\n3. Materials and Methods\nTest organism: Daphnia magna Straus, clone DM-5, in-house culture. Age at start: less than 24\nhours.\nTest design: static, 48 hours, no feeding. Test vessels: 100 mL glass beakers containing 50 mL test\nsolution. Photoperiod: 16 h light : 8 h dark.\nDilution water: reconstituted water (Elendt M7). Total hardness was not determined for this study.\nEndpoint: immobilisation, observed at 24 and 48 hours. Statistical method: EC50 values were\ncalculated by probit analysis; the NOEC was determined by Fisher's exact test (p = 0.05).\nTable 1. Water quality parameters\n Parameter\nStart (0 h)\nEnd (48 h)\nTemperature (°C)\n20.1 - 20.4\n20.0 - 21.5\npH\n7.8 - 7.9\n7.6 - 7.9\nDissolved oxygen (mg/L)\n8.6 - 8.8\n8.1 - 8.5\n4. Deviations from the Study Plan\nDeviation 1: Water temperature in one control replicate reached 21.5 °C at 48 hours, slightly above\nthe planned range of 20 ± 1 °C. This was considered not to have affected the outcome of the study.\n",
+  "total_pages": 6,
+  "instructions_excerpt": "(none)",
+  "run_info": {
+   "aliases": {},
+   "schema_provided": "json_schema",
+   "schema_fields": 10,
+   "output_fields_with_definition": 10,
+   "schema_fields_absent_from_output": []
+  }
+ }
+]
