@@ -84,7 +84,7 @@ def main() -> int:
     serve.add_argument("--preview-origin", help="Exact HTTPS address of a private forwarded port for remote testing")
     serve.add_argument("--config", type=Path)
     serve.add_argument("--no-browser", action="store_true")
-    hosted = commands.add_parser("serve-hosted", help="Run the authenticated pilot behind an HTTPS proxy")
+    hosted = commands.add_parser("serve-hosted", help="Run the pilot behind an HTTPS proxy")
     hosted.add_argument("--batches", type=Path, default=Path("/var/data/batches"))
     check = commands.add_parser("doctor", help="Check the local setup and configured validator model")
     check.add_argument("--config", type=Path, help="Path to settings.yaml")

@@ -41,7 +41,7 @@ def hosted_origin(monkeypatch: pytest.MonkeyPatch) -> str:
     origin = "https://pilot.example.test"
     monkeypatch.delenv("D2DV_PUBLIC_ORIGIN", raising=False)
     monkeypatch.setenv("RENDER_EXTERNAL_URL", origin)
-    monkeypatch.setenv("D2DV_PILOT_PASSWORD", "offline-kit-password")
+    monkeypatch.delenv("D2DV_PILOT_PASSWORD", raising=False)
     monkeypatch.setenv("PORTKEY_API_KEY", "offline-web-kit")
     return origin
 
@@ -53,7 +53,6 @@ def test_upload_run_review_and_export(tmp_path: Path, hosted_origin: str, hosted
     app = create_hosted_app(root) if hosted else create_app(root, config)
     with TestClient(app, base_url=hosted_origin if hosted else "http://127.0.0.1") as web:
         if hosted:
-            web.auth = ("tester", "offline-kit-password")
             web.headers["Origin"] = hosted_origin
 
         def upload(name: str, source: str) -> str:
@@ -123,31 +122,28 @@ def test_upload_run_review_and_export(tmp_path: Path, hosted_origin: str, hosted
         assert web.get(api+"/studies/STY0001/report").content == report
     if hosted:
         with TestClient(create_hosted_app(root), base_url=hosted_origin) as restarted:
-            restarted.auth = ("tester", "offline-kit-password")
             assert restarted.get(api).json()["state"] == "completed"
             assert restarted.get(api+"/reviews").json()["marks"][0]["mark"] == "Error confirmed"
             assert restarted.get(api+"/studies/STY0001/report").content == report
 
 
-def test_hosted_authentication(tmp_path: Path, hosted_origin: str) -> None:
+@pytest.mark.parametrize("previous_deployment", [False, True], ids=["new", "upgraded"])
+def test_hosted_opens_without_login(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch,
+                                    previous_deployment: bool) -> None:
+    if previous_deployment:
+        monkeypatch.setenv("D2DV_PILOT_PASSWORD", "unused-legacy-setting")
     with TestClient(create_hosted_app(tmp_path), base_url=hosted_origin) as web:
-        assert web.get("/healthz").json() == {"status": "ok"}
-        for path in ("/", "/static/app.js", "/api/batches", "/api/batches/any/excel", "/viewer/any/STY0001"):
+        assert web.get("/healthz", headers={"Host": "internal.example.test"}).json() == {"status": "ok"}
+        for path in ("/", "/static/app.js", "/api/batches"):
             response = web.get(path)
-            assert response.status_code == 401
-            assert response.headers["www-authenticate"].startswith("Basic ")
-        assert web.post("/healthz").status_code == 401
-        assert web.put("/api/uploads?name=kit.txt", content=b"kit").status_code == 401
-        for credentials in [("tester", "wrong"), ("other", "offline-kit-password")]:
-            assert web.get("/", auth=credentials).status_code == 401
-        web.auth = ("tester", "offline-kit-password")
-        assert web.get("/").is_success
+            assert response.status_code == 200
+            assert "www-authenticate" not in response.headers
         assert web.get("/api/workspace").json() == {"server_folders": False, "temporary_storage": False}
         assert web.get("/", headers={"Host": "foreign.example.test"}).status_code == 400
         assert web.put("/api/uploads?name=kit.txt", headers={"Origin": "https://elsewhere.example.test"}).status_code == 403
 
 
-@pytest.mark.parametrize("setting", ["D2DV_PILOT_PASSWORD", "RENDER_EXTERNAL_URL", "PORTKEY_API_KEY"])
+@pytest.mark.parametrize("setting", ["RENDER_EXTERNAL_URL", "PORTKEY_API_KEY"])
 def test_hosted_requires_configuration(tmp_path: Path, hosted_origin: str, monkeypatch: pytest.MonkeyPatch,
                                        setting: str) -> None:
     monkeypatch.delenv(setting)
@@ -161,7 +157,6 @@ def test_free_blueprint_uses_temporary_storage(tmp_path: Path, hosted_origin: st
     storage = next(v["value"] for v in service["envVars"] if v["key"] == "D2DV_EPHEMERAL_STORAGE")
     monkeypatch.setenv("D2DV_EPHEMERAL_STORAGE", storage)
     with TestClient(create_hosted_app(tmp_path), base_url=hosted_origin) as web:
-        web.auth = ("tester", "offline-kit-password")
         assert web.get("/api/workspace").json() == {"server_folders": False, "temporary_storage": True}
 
 

@@ -6,8 +6,8 @@ The pilot uses a single Render Free web service for short validation runs. Its f
 
 1. Push the project, including `render.yaml` and `Dockerfile`, to your private GitHub repository. On GitHub, verify the branch shows both files. The Git repository contains the application. Batch uploads and credentials stay out of it.
 2. In a free Render workspace select **New → Blueprint**, connect the private repository and select the branch containing `render.yaml`. The preview should list one **Free** web service at **$0**. If it lists **Starter**, a disk or a charge, leave the preview and reopen it from the updated branch. Stay within the workspace's free usage quotas. [Render dashboard](https://dashboard.render.com/)
-3. Enter a Portkey key authorized for this host in the **PORTKEY_API_KEY** secret and apply the free Blueprint. Render generates **D2DV_PILOT_PASSWORD** and supplies the external HTTPS origin and listening port. Validation and OCR use the corporate gateway and its usual model billing. The service must be able to reach the gateway.
-4. When the service shows **Live**, copy its HTTPS URL. Open it in a private browser window and sign in as **tester** using the generated password in the service's **Environment** tab. Use this account for one tester. Corporate SSO and individual reviewer identities belong to the shared-service rollout.
+3. Enter a Portkey key authorized for this host in the **PORTKEY_API_KEY** secret and apply the free Blueprint. Render supplies the external HTTPS origin and listening port. Validation and OCR use the corporate gateway and its usual model billing. The service must be able to reach the gateway.
+4. When the service shows **Live**, open its HTTPS URL in a new private browser window. The **New batch** page opens directly. Anyone with the URL can view reports, submit reviews and start batches using the service's model quota.
 5. For the first test, copy `tests/kits/study_FICTITIOUS_FICTA-001.pdf` to `fixture.pdf` and `tests/kits/sispa_output_FICTITIOUS.json` to `fixture_output.json`. The matching names let the validator pair them. Under **New batch → Upload files**, select the two copies and attach `tests/kits/sispa_schema.json` under **Extraction schema**. Create the manifest, inspect the pair, include medium-confidence pairs if needed, then approve it and select **Run batch**.
 6. Open **Detailed** and download the Excel workbook and any per-study JSON reports you need. A fresh instance starts with an empty batch history. You can upload a new kit from another device even with the workstation off.
 
@@ -33,7 +33,7 @@ The test server listens on the local loopback interface. The app accepts browser
 
 ## Hosting handoff for a shared service
 
-The Docker image packages Python 3.13, Node.js 22 and LibreOffice Writer. Its default command starts `d2dv serve-hosted` on `0.0.0.0:$PORT` (default 10000). By default it requires a disk mounted at `/var/data` for durable batches. The free pilot explicitly sets `D2DV_EPHEMERAL_STORAGE=true` to use the container filesystem. The startup script prepares `/var/data/batches` and runs the validator as an unprivileged user. Only the health probe `GET /healthz` is anonymous. For a custom domain set `D2DV_PUBLIC_ORIGIN` to its exact HTTPS origin.
+The Docker image packages Python 3.13, Node.js 22 and LibreOffice Writer. Its default command starts `d2dv serve-hosted` on `0.0.0.0:$PORT` (default 10000). By default it requires a disk mounted at `/var/data` for durable batches. The free pilot explicitly sets `D2DV_EPHEMERAL_STORAGE=true` to use the container filesystem. The startup script prepares `/var/data/batches` and runs the validator as an unprivileged user. Render probes `GET /healthz` for readiness. For a custom domain set `D2DV_PUBLIC_ORIGIN` to its exact HTTPS origin.
 
 | Area | Decisions and work for a hosted service |
 | --- | --- |

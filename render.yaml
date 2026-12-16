@@ -7,7 +7,5 @@ services:
     envVars:
       - key: D2DV_EPHEMERAL_STORAGE
         value: "true"
-      - key: D2DV_PILOT_PASSWORD
-        generateValue: true
       - key: PORTKEY_API_KEY
         sync: false

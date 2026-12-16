@@ -4,7 +4,7 @@ Validates Doc2Data outputs against their study PDFs, for 1 to 3,000 studies per 
 
 ## Cloud pilot
 
-The Render Blueprint runs the web page and batch engine on a Free web service with a tester login. Use it for short tests and download results during the session. Local batch history can be lost when the service sleeps or restarts. Model calls use the corporate Portkey account. [Deployment and first test](HOSTING.md#cloud-pilot-on-render)
+The Render Blueprint runs the web page and batch engine on a Free web service. Anyone with its URL can view, review and run batches using the corporate Portkey account. Use fictitious studies and download results during the session. Local batch history can be lost when the service sleeps or restarts. [Deployment and first test](HOSTING.md#cloud-pilot-on-render)
 
 ## Windows setup
 
