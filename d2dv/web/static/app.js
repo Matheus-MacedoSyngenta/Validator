@@ -88,6 +88,13 @@ function sourceMode(v) {
 $("sourceMethod").onchange=e=>sourceMode(e.target.value);
 $("files").onchange=$("archives").onchange=$("schema").onchange=$("folders").oninput=updatePreview;
 sourceMode("upload");
+api("/api/workspace").then(workspace=>{
+  $("workspaceName").textContent = workspace.server_folders ? "Local workspace" : "Remote test workspace";
+  if (workspace.server_folders) {
+    $("sourceMethod").add(new Option("Local or synced folders", "folder"));
+    $("sourceMethod").add(new Option("Network share (UNC)", "network"));
+  }
+}).catch(reportError);
 const missingInput = {
   files: "Choose study files.", archives: "Choose a ZIP archive.", folders: "Enter a folder path.",
   schema: "Choose the extraction schema or prompt.", reviewer: "Enter your reviewer name."

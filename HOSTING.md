@@ -1,6 +1,26 @@
 # Hosting handoff
 
-The pilot runs on the operator's computer with SQLite and a loopback web server. The Dockerfile describes the Python 3.13 and Node.js 22 application package for IT review, with LibreOffice Writer for local Word conversion. Its default command displays CLI help. The build context is restricted to application sources and resources by `.dockerignore`.
+## Temporary private test with VS Code
+
+Run the validator on your workstation and use VS Code's private port forwarding to reach it from another device. This is a personal test session. The workstation, VS Code and the validator must stay running. The first test uses the fictitious kit in `tests/kits/`. The remote pilot uses a separate batch directory, `batches/remote-pilot/`.
+
+1. Open the project folder in VS Code. Open the **Ports** view (Command Palette: **Ports: Focus on Ports View**), choose **Forward a Port** and enter `8010`. Sign in to the port forwarding service if prompted.
+2. Verify the port visibility is **Private** (owner access). Copy the HTTPS **Forwarded Address** for that port. The forwarding service authenticates the tester. [VS Code port forwarding](https://code.visualstudio.com/docs/debugtest/port-forwarding)
+3. In PowerShell in the project folder, start the pilot. Paste the forwarded address when prompted:
+
+```powershell
+$pilotUrl = Read-Host 'Private HTTPS forwarded address for port 8010'
+.\.venv\Scripts\d2dv.exe serve --port 8010 --preview-origin $pilotUrl
+```
+
+4. Open the forwarded address on the other device and sign in with the same account. Upload the fictitious study ZIP and its schema. Verify the pair in the manifest. Model checks use the local gateway configuration when you approve and run the batch.
+5. To finish, stop the forwarded port in VS Code and press Ctrl+C in PowerShell. The next test session can reopen the batches from the same pilot directory. If VS Code assigns a new address, start the server with that exact origin.
+
+The test server listens on the local loopback interface. The app accepts browser requests from the specified HTTPS origin. File and ZIP uploads are available in this mode. The API rejects server file paths, network shares and SharePoint link imports for remote sessions.
+
+## Hosting handoff for a shared service
+
+The Dockerfile describes a Python 3.13 and Node.js 22 package for IT review, including LibreOffice Writer. Its default command displays CLI help. The build context is restricted to application sources and resources by `.dockerignore`.
 
 | Area | Decisions and work for a hosted service |
 | --- | --- |

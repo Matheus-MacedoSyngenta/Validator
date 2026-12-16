@@ -17,7 +17,7 @@ from zipfile import BadZipFile
 from fastapi import FastAPI, HTTPException, Path as ApiPath, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from d2dv.ai.selection import resource
@@ -83,7 +83,19 @@ def study_progress(db: sqlite3.Connection) -> list[dict]:
     return rows
 
 
-def create_app(root: Path = Path("batches"), config: Path | None = None, open_url: str | None = None) -> FastAPI:
+def create_app(root: Path = Path("batches"), config: Path | None = None, open_url: str | None = None,
+               *, preview_origin: str | None = None) -> FastAPI:
+    hosts = ["127.0.0.1", "localhost"]
+    if preview_origin is not None:
+        try:
+            url = HttpUrl(preview_origin)
+            if (url.scheme != "https" or not url.host or "*" in url.host or url.path != "/"
+                    or any(x is not None for x in (url.query, url.fragment, url.username, url.password))):
+                raise ValueError
+        except ValueError:
+            raise ValueError("Use the HTTPS origin of the private forwarded port, including only its host and optional port.") from None
+        hosts.append(url.host)
+        preview_origin = str(url).rstrip("/")
     root = root.resolve()
     jobs: dict[str, asyncio.Task] = {}
     failures: dict[str, str] = {}
@@ -106,13 +118,17 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
             uploaded.clear()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     @app.middleware("http")
     async def local_origin(request: Request, call_next):
+        origin = request.headers.get("origin")
+        permitted_origins = {preview_origin}
+        if preview_origin is None or request.url.hostname in ("127.0.0.1", "localhost"):
+            permitted_origins.add(str(request.base_url).rstrip("/"))
         if request.method != "GET" and (request.headers.get("sec-fetch-site") == "cross-site" or
-                request.headers.get("origin", str(request.base_url).rstrip("/")) != str(request.base_url).rstrip("/")):
-            return JSONResponse({"detail": "Use the local validator page."}, status_code=403)
+                (origin is not None and origin not in permitted_origins)):
+            return JSONResponse({"detail": "Use the validator page to make this request."}, status_code=403)
         response = await call_next(request)
         if request.url.path.startswith("/viewer/"):
             response.headers["Content-Security-Policy"] = (
@@ -156,6 +172,10 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+    @app.get("/api/workspace")
+    def workspace() -> dict:
+        return {"server_folders": preview_origin is None}
+
     @app.put("/api/uploads")
     async def upload(name: str, request: Request) -> dict:
         reserved = re.fullmatch(r"(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", name, re.I)
@@ -178,6 +198,8 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
 
     @app.get("/api/sources/sharepoint")
     def sharepoint_status() -> dict:
+        if preview_origin is not None:
+            return {"available": False, "reason": "Use file or ZIP uploads in the remote pilot."}
         try:
             library = Library.configured()
             if library is None:
@@ -189,6 +211,8 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
 
     @app.post("/api/batches", status_code=201)
     async def create(body: Sources) -> dict:
+        if preview_origin is not None and (body.folders or body.schema_path is not None or body.sharepoint_links):
+            raise HTTPException(400, "Upload the batch files and schema from your device for the remote pilot.")
         if body.pairs and (body.uploads or body.folders or body.sharepoint_links):
             raise HTTPException(400, "Submit declared pairs separately from other sources.")
         if bool(body.schema_path) == bool(body.schema_upload) or not (body.folders or body.uploads or body.pairs or body.sharepoint_links):

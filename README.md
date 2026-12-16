@@ -25,6 +25,8 @@ py -3.12 -m venv .venv
 
 Package installation requires access to the approved package index or a local wheel directory containing setuptools and the project dependencies. For an offline installation, supply its path with `--no-index --find-links <directory>` on the pip install command.
 
+For a temporary test from another device, forward one private port with VS Code and start the isolated remote pilot. [Private test instructions](HOSTING.md#temporary-private-test-with-vs-code)
+
 ## Local batch workspace
 
 From the project directory, start the pilot with `d2dv serve` (PowerShell: `.\.venv\Scripts\d2dv.exe serve`). It opens http://127.0.0.1:8000 in your browser. Use `--port` to change the port and `--batches` to select a batch directory. Ctrl+C stops the local server.

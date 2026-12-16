@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D2D Batch Validator</title><link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
-<body><header><div class="bar"><img src="/static/brand.png" alt="Syngenta"><span class="product">D2D Batch Validator</span><span class="local"><i></i> Local workspace</span></div>
+<body><header><div class="bar"><img src="/static/brand.png" alt="Syngenta"><span class="product">D2D Batch Validator</span><span class="local"><i></i> <span id="workspaceName">Workspace</span></span></div>
 <nav aria-label="Workspace"><a href="#new">New batch</a><a href="#manifest">File pairs</a><a href="#batches">Batch history</a><a href="#batch">Current batch</a></nav></header>
 <main><div id="notice" role="status" hidden></div>
 <section id="new" hidden>
@@ -16,8 +16,6 @@
         <select id="sourceMethod" aria-controls="sourceInstructions uploadPanel zipPanel folderPanel">
           <option value="upload">Upload files</option>
           <option value="zip">ZIP archives</option>
-          <option value="folder">Local or synced folders</option>
-          <option value="network">Network share (UNC)</option>
         </select>
         <p id="sourceInstructions" class="setup-help" aria-live="polite" hidden></p>
         <div id="uploadPanel">

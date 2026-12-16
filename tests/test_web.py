@@ -137,3 +137,38 @@ def test_local_delivery_sender(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     with TestClient(create_app(tmp_path / "batches"), base_url="http://127.0.0.1") as web:
         bid = submit(delivery, web)
         assert web.get("/api/batches/" + bid).json()["state"] == "awaiting_approval"
+
+
+def test_private_preview_origin_and_uploads(tmp_path: Path) -> None:
+    origin = "https://pilot.example.test"
+    root = tmp_path / "pilot"
+    with TestClient(create_app(root, preview_origin=origin), base_url="http://127.0.0.1:8010") as web:
+        # A private proxy can preserve the external Host or rewrite it to loopback.
+        for host in ("pilot.example.test", "localhost:8010"):
+            headers = {"Host": host, "Origin": origin}
+            assert web.get("/api/workspace", headers=headers).json() == {"server_folders": False}
+            response = web.post("/api/batches", headers=headers, json={"folders": ["."], "schema_path": "schema.json"})
+            assert response.status_code == 400
+            assert "Upload the batch files" in response.json()["detail"]
+        assert web.get("/", headers={"Host": "foreign.example.test"}).status_code == 400
+        blocked = web.put("/api/uploads?name=kit.txt", content=b"kit", headers={"Origin": "https://foreign.example.test"})
+        assert blocked.status_code == 403
+        assert web.get("/api/sources/sharepoint").json()["available"] is False
+        uploads = []
+        for name, source in [("fixture.pdf", "study_FICTITIOUS_FICTA-001.pdf"),
+                             ("fixture_output.json", "sispa_output_FICTITIOUS.json"), ("schema.json", "sispa_schema.json")]:
+            uploads.append(web.put("/api/uploads", params={"name": name}, content=(KITS / source).read_bytes(),
+                                   headers={"Origin": origin}).json()["upload"])
+        response = web.post("/api/batches", headers={"Origin": origin}, json={"uploads": uploads[:2], "schema_upload": uploads[2]})
+        assert response.status_code == 201, response.text
+        bid = response.json()["batch_id"]
+    with TestClient(create_app(root, preview_origin=origin), base_url=origin) as restarted:
+        manifest = restarted.get(f"/api/batches/{bid}/manifest").json()
+        assert manifest["approval"] is None
+        assert any(r["kind"] == "pair" and r["original_pdf_name"] == "fixture.pdf" for r in manifest["rows"])
+
+
+@pytest.mark.parametrize("origin", ["http://public.example", "https://*.example", "https://example.test/path"])
+def test_private_preview_requires_an_exact_https_origin(tmp_path: Path, origin: str) -> None:
+    with pytest.raises(ValueError, match="HTTPS origin"):
+        create_app(tmp_path, preview_origin=origin)

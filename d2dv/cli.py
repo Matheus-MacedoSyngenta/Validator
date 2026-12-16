@@ -79,7 +79,8 @@ def main() -> int:
     gold_score.add_argument("--n8n-reports", type=Path, help="Score local STYxxxx_report.json baselines on the same labels")
     serve = commands.add_parser("serve", help="Open the local batch workspace")
     serve.add_argument("--port", type=int, default=8000)
-    serve.add_argument("--batches", type=Path, default=Path("batches"))
+    serve.add_argument("--batches", type=Path)
+    serve.add_argument("--preview-origin", help="Exact HTTPS address of a private forwarded port for remote testing")
     serve.add_argument("--config", type=Path)
     serve.add_argument("--no-browser", action="store_true")
     check = commands.add_parser("doctor", help="Check the local setup and configured validator model")
@@ -113,8 +114,13 @@ def main() -> int:
         import uvicorn
         from d2dv.web.app import create_app
         url = f"http://127.0.0.1:{args.port}"
-        uvicorn.run(create_app(args.batches, args.config, None if args.no_browser else url),
-                    host="127.0.0.1", port=args.port, access_log=False)
+        root = args.batches or (Path("batches/remote-pilot") if args.preview_origin else Path("batches"))
+        open_url = None if args.no_browser or args.preview_origin else url
+        try:
+            app = create_app(root, args.config, open_url, preview_origin=args.preview_origin)
+        except ValueError as exc:
+            parser.error(str(exc))
+        uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
         return 0
     if args.command == "doctor":
         return asyncio.run(doctor(args.config))
