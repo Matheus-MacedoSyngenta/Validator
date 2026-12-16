@@ -17,7 +17,7 @@ from typing import Literal
 from uuid import uuid4
 
 import pymupdf
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from d2dv.engine.artifacts import staged_file
 
@@ -73,6 +73,7 @@ class Approval(BaseModel):
     approved_studies: list[str]
     include_medium: bool
     excluded_studies: list[str] = []
+    reviewed_manifest_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
 
 @dataclass
@@ -98,7 +99,7 @@ def source_for(path: Path, batches: Path) -> Source:
     return UploadSource(path)
 
 
-def unique_files(sources: Iterable[Source], folder: Path, schema: Item, rows: list[ManifestRow]
+def unique_files(sources: Iterable[Source], folder: Path, schema: Item, rows: list[ManifestRow], *, preserve_order: bool = False
                  ) -> list[tuple[Item, list[str]]]:
     groups: dict[str, list[Item]] = defaultdict(list)
     serial = 0
@@ -124,7 +125,8 @@ def unique_files(sources: Iterable[Source], folder: Path, schema: Item, rows: li
                 groups[digest].append(item)
     result = []
     for group in groups.values():
-        group.sort(key=lambda item: (item.copy.suffix == ".bin", len(item.name), item.location.casefold()))
+        if not preserve_order:
+            group.sort(key=lambda item: (item.copy.suffix == ".bin", len(item.name), item.location.casefold()))
         primary, *duplicates = group
         for item in duplicates:
             rows.append(item.row("file", "duplicate", primary.location))
@@ -134,7 +136,8 @@ def unique_files(sources: Iterable[Source], folder: Path, schema: Item, rows: li
 
 
 def build_manifest(groups: list[tuple[Item, list[str]]], folder: Path, rows: list[ManifestRow],
-                   keys: PairingKeys, declared: dict[str, str] | None = None) -> None:
+                   keys: PairingKeys, declared: dict[str, str] | None = None,
+                   upload_order: dict[str, str | None] | None = None) -> None:
     studies: list[tuple[Item, list[str], Path, str]] = []
     outputs: list[tuple[Item, list[str], Hints]] = []
     for item, aliases in groups:
@@ -161,13 +164,21 @@ def build_manifest(groups: list[tuple[Item, list[str]]], folder: Path, rows: lis
         else:
             rows.append(item.row("file", "unsupported", "unsupported format"))
 
-    studies.sort(key=lambda s: (normalize(s[0].name), s[0].location.casefold()))
-    outputs.sort(key=lambda o: (normalize(o[0].name), o[0].location.casefold()))
+    if upload_order is None:
+        studies.sort(key=lambda s: (normalize(s[0].name), s[0].location.casefold()))
+        outputs.sort(key=lambda o: (normalize(o[0].name), o[0].location.casefold()))
+    else:
+        position = {path: i for i, path in enumerate(upload_order)}
+        studies.sort(key=lambda s: position[s[0].location])
+    output_indices = {entry[0].location: i for i, entry in enumerate(outputs)}
     if declared is None:
         edges = candidates([(s[1], s[3]) for s in studies], [(o[1], o[2]) for o in outputs])
-        matched = best_assignment(edges)
+        if upload_order is None:
+            matched = best_assignment(edges)
+        else:
+            matched = {i: output_indices[path] for i, (study, *_) in enumerate(studies)
+                       if (path := upload_order[study.location]) in output_indices}
     else:
-        output_indices = {entry[0].location: i for i, entry in enumerate(outputs)}
         if (set(declared) != {entry[0].location for entry in studies}
                 or set(declared.values()) != set(output_indices) or len(declared) != len(outputs)):
             raise ValueError("Declared pairs must have distinct readable studies and valid outputs.")
@@ -192,6 +203,8 @@ def build_manifest(groups: list[tuple[Item, list[str]]], folder: Path, rows: lis
             row.kind = "pair"
             if declared is not None:
                 row.paired_by, row.confidence = "producer manifest", "high"
+            elif output not in edges[index]:
+                row.paired_by, row.confidence = "upload order", "medium"
             else:
                 evidence = edges[index][output]
                 row.paired_by, row.name_score = evidence.method, round(evidence.score, 2)
@@ -203,12 +216,14 @@ def build_manifest(groups: list[tuple[Item, list[str]]], folder: Path, rows: lis
         rows.append(row)
     for index, (item, _, _) in enumerate(outputs):
         if index not in assigned:
+            item.copy.rename(folder / "files" / (item.digest + ".json"))
             rows.append(ManifestRow(kind="output", status="unpaired", original_output_name=item.name,
                                     original_output_path=item.location, output_sha256=item.digest))
 
 
 def create_batch(sources: Iterable[Source], schema: Path, *, batches: Path = Path("batches"),
-                 keys: PairingKeys = PairingKeys(), declared: dict[str, str] | None = None) -> Path:
+                 keys: PairingKeys = PairingKeys(), declared: dict[str, str] | None = None,
+                 upload_order: dict[str, str | None] | None = None) -> Path:
     batches.mkdir(parents=True, exist_ok=True)
     batch_id = uuid4().hex
     destination = batches / batch_id
@@ -223,13 +238,10 @@ def create_batch(sources: Iterable[Source], schema: Path, *, batches: Path = Pat
         shutil.copyfile(schema, schema_copy)
         schema_item = Item(schema.name, str(schema.resolve()), sha256(schema_copy), schema_copy)
         rows = [schema_item.row("schema", "ready")]
-        groups = unique_files(sources, raw, schema_item, rows)
-        build_manifest(groups, folder, rows, keys, declared)
+        groups = unique_files(sources, raw, schema_item, rows, preserve_order=upload_order is not None)
+        build_manifest(groups, folder, rows, keys, declared, upload_order)
         manifest = workspace / "manifest.csv"
-        with manifest.open("w", newline="", encoding="utf-8-sig") as out:
-            writer = csv.DictWriter(out, fieldnames=list(ManifestRow.model_fields))
-            writer.writeheader()
-            writer.writerows(row.model_dump() for row in rows)
+        write_manifest(manifest, rows)
         record = BatchRecord(batch_id=batch_id, schema_name=schema.name, schema_sha256=schema_item.digest,
                              schema_copy=schema_copy.relative_to(workspace).as_posix(), manifest_sha256=sha256(manifest))
         (workspace / "batch.json").write_text(record.model_dump_json(indent=2), encoding="utf-8")
@@ -237,8 +249,71 @@ def create_batch(sources: Iterable[Source], schema: Path, *, batches: Path = Pat
     return destination
 
 
+def write_manifest(path: Path, rows: list[ManifestRow]) -> None:
+    with path.open("w", newline="", encoding="utf-8-sig") as out:
+        writer = csv.DictWriter(out, fieldnames=list(ManifestRow.model_fields))
+        writer.writeheader()
+        writer.writerows(row.model_dump() for row in rows)
+
+
+def pairing_root(folder: Path, approval: Approval | None = None) -> Path:
+    """Resolve the immutable manifest and OPT copies selected by the first successful approval."""
+    revisions = folder / "pairings"
+    if not revisions.is_dir():
+        return folder
+    if approval is None and (folder / "approval.json").is_file():
+        approval = Approval.model_validate_json((folder / "approval.json").read_bytes())
+    if approval and approval.reviewed_manifest_sha256:
+        return revisions / approval.reviewed_manifest_sha256
+    return folder
+
+
+def reviewed_pairs(folder: Path, rows: list[ManifestRow], assignments: dict[str, str],
+                   staging: Path) -> tuple[list[ManifestRow], str | None]:
+    studies = {r.code: r for r in rows if r.code and r.kind in {"study", "pair"}}
+    outputs = {r.output_sha256: r for r in rows if r.output_sha256 and r.kind in {"output", "pair"}}
+    used = set(assignments.values())
+    if assignments.keys() - studies.keys() or used - outputs.keys() or len(used) != len(assignments):
+        raise ApprovalError("Each output can be assigned to one study in this manifest.")
+    if assignments == {code: r.output_sha256 for code, r in studies.items() if r.kind == "pair"}:
+        return rows, None
+    inputs = staging / "input"
+    inputs.mkdir()
+    updated = [r for r in rows if r.code not in studies and r.output_sha256 not in outputs]
+    legacy_files: dict[str, Path] | None = None
+    for code, study in studies.items():
+        row = ManifestRow(kind="study", code=code, status="unpaired", original_pdf_name=study.original_pdf_name,
+                          original_pdf_path=study.original_pdf_path, pdf_sha256=study.pdf_sha256)
+        if code in assignments:
+            digest = assignments[code]
+            output = outputs[digest]
+            if study.output_sha256 == digest:
+                row = study
+            else:
+                row.kind, row.status, row.confidence, row.paired_by = "pair", "ready", "high", "manual selection"
+                row.output_code, row.output_sha256 = "OPT" + code[3:], digest
+                row.original_output_name, row.original_output_path = output.original_output_name, output.original_output_path
+            source = (folder / "input" / (output.output_code + ".json") if output.output_code else
+                      folder / "input/files" / (digest + ".json"))
+            if not source.exists() and not output.output_code:
+                # Older unpaired outputs were kept under sequential names in the intake directory.
+                if legacy_files is None:
+                    legacy_files = {sha256(p): p for p in (folder / "input/files").iterdir() if p.suffix in OUTPUTS}
+                source = legacy_files.get(digest, source)
+            if not source.is_file() or sha256(source) != digest:
+                raise ApprovalError("An output copy has changed. Recreate the batch before approval.")
+            os.link(source, inputs / (row.output_code + ".json"))
+        updated.append(row)
+    for digest, r in outputs.items():
+        if digest not in used:
+            updated.append(ManifestRow(kind="output", status="unpaired", output_sha256=digest,
+                                       original_output_name=r.original_output_name, original_output_path=r.original_output_path))
+    write_manifest(staging / "manifest.csv", updated)
+    return updated, sha256(staging / "manifest.csv")
+
+
 def approve_batch(batch_id: str, include_medium: bool = False, *, batches: Path = Path("batches"),
-                  exclude: tuple[str, ...] = ()) -> Approval:
+                  exclude: tuple[str, ...] = (), assignments: dict[str, str] | None = None) -> Approval:
     if not re.fullmatch(r"[a-f0-9]{32}", batch_id):
         raise ApprovalError("Invalid batch ID")
     folder = batches / batch_id
@@ -247,25 +322,44 @@ def approve_batch(batch_id: str, include_medium: bool = False, *, batches: Path 
     if sha256(manifest) != record.manifest_sha256:
         raise ApprovalError("Manifest changed. Recreate the batch before approval.")
     with manifest.open(encoding="utf-8-sig", newline="") as source:
-        codes = [row["code"] for row in csv.DictReader(source) if row["kind"] == "pair" and
-                 (row["status"] == "ready" or (include_medium and row["confidence"] == "medium"))]
-    if set(exclude) - set(codes):
-        raise ApprovalError("Only eligible pairs can be excluded.")
-    excluded = set(exclude)
-    codes = [code for code in codes if code not in excluded]
-    if not codes:
-        raise ApprovalError("No eligible study pairs for approval.")
-    approval = Approval(batch_id=batch_id, approved_at=datetime.now(timezone.utc),
-                        manifest_sha256=record.manifest_sha256, approved_studies=codes, include_medium=include_medium,
-                        excluded_studies=sorted(set(exclude)))
-    target = folder / "approval.json"
-    with staged_file(target) as prepared:
-        prepared.write_text(approval.model_dump_json(indent=2), encoding="utf-8")
-        try:
-            os.link(prepared, target)
-        except FileExistsError:
-            existing = Approval.model_validate_json(target.read_bytes())
-            if existing.approved_studies != codes:
-                raise ApprovalError("Batch already approved with a different selection.") from None
-            return existing
-    return approval
+        rows = [ManifestRow.model_validate({**r, "name_score": r.get("name_score") or None}) for r in csv.DictReader(source)]
+    with TemporaryDirectory(dir=folder) as temp:
+        staging = Path(temp) / "reviewed"
+        revision = None
+        if assignments is not None:
+            staging.mkdir()
+            rows, revision = reviewed_pairs(folder, rows, assignments, staging)
+        codes = [r.code for r in rows if r.kind == "pair" and
+                 (r.status == "ready" or include_medium and r.confidence == "medium")]
+        excluded = set(exclude)
+        if excluded - set(codes):
+            raise ApprovalError("Only eligible pairs can be excluded.")
+        codes = [c for c in codes if c not in excluded]
+        if not codes:
+            raise ApprovalError("No eligible study pairs for approval.")
+        approval = Approval(batch_id=batch_id, approved_at=datetime.now(timezone.utc),
+                            manifest_sha256=record.manifest_sha256, approved_studies=codes, include_medium=include_medium,
+                            excluded_studies=sorted(excluded), reviewed_manifest_sha256=revision)
+        target = folder / "approval.json"
+        published = False
+        if revision and not target.exists():
+            destination = folder / "pairings" / revision
+            destination.parent.mkdir(exist_ok=True)
+            try:
+                staging.rename(destination)
+                published = True
+            except OSError:
+                if not target.exists() and not destination.is_dir():
+                    raise
+        with staged_file(target) as prepared:
+            prepared.write_text(approval.model_dump_json(indent=2), encoding="utf-8")
+            try:
+                os.link(prepared, target)
+            except FileExistsError:
+                existing = Approval.model_validate_json(target.read_bytes())
+                if existing.approved_studies != codes or existing.reviewed_manifest_sha256 != revision:
+                    if published and existing.reviewed_manifest_sha256 != revision:
+                        shutil.rmtree(destination, ignore_errors=True)
+                    raise ApprovalError("Batch already approved with a different selection.") from None
+                return existing
+        return approval

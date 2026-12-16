@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D2D Batch Validator</title><link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D2D Batch Validator</title><link rel="stylesheet" href="/static/app.css"><script defer src="/static/intake.js"></script><script defer src="/static/file-pairs.js"></script><script defer src="/static/app.js"></script></head>
 <body><header><div class="bar"><img src="/static/brand.png" alt="Syngenta"><span class="product">D2D Batch Validator</span><span class="local"><i></i> <span id="workspaceName">Workspace</span></span></div>
 <nav aria-label="Workspace"><a href="#new">New batch</a><a href="#manifest">File pairs</a><a href="#batches">Batch history</a><a href="#batch">Current batch</a></nav></header>
 <main><div id="notice" role="status" hidden></div>
@@ -20,13 +20,15 @@
         </select>
         <p id="sourceInstructions" class="setup-help" aria-live="polite" hidden></p>
         <div id="uploadPanel">
-          <p class="setup-help">Select your study reports and the matching D2D outputs together.</p>
-          <label class="drop" id="drop">
-            <strong>Drop study files here</strong>
-            <span class="browse">Choose files</span>
-            <input id="files" type="file" multiple title="Choose study files" aria-label="Choose study reports and D2D outputs">
-          </label>
-          <details class="source-help"><summary>Supported file types</summary><p>PDF, Word, TIF, JPG or PNG for studies. JSON or TXT containing JSON for D2D outputs.</p></details>
+          <p class="setup-help">Add the studies and their outputs in matching order. You can move outputs on the next screen.</p>
+          <div class="upload-columns">
+            <div><label class="drop"><strong>Study reports</strong><span>PDF, Word or images</span><span class="browse">Choose studies</span>
+              <input id="studies" type="file" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.tif,.tiff" aria-label="Choose study reports"></label>
+              <ol class="selected-files" id="studiesList" aria-label="Selected studies"></ol></div>
+            <div><label class="drop"><strong>D2D outputs</strong><span>JSON or TXT</span><span class="browse">Choose outputs</span>
+              <input id="outputs" type="file" multiple accept=".json,.txt" aria-label="Choose D2D outputs"></label>
+              <ol class="selected-files" id="outputsList" aria-label="Selected outputs"></ol></div>
+          </div>
         </div>
         <div id="zipPanel" hidden>
           <p class="setup-help">Drop the ZIP containing your study reports and D2D outputs below. For SharePoint, download the batch folder and use the ZIP as downloaded. Subfolders are included.</p>
@@ -35,6 +37,7 @@
             <span class="browse">Choose ZIP archives</span>
             <input id="archives" type="file" accept=".zip,application/zip" multiple aria-label="Choose ZIP archives" title="Choose ZIP archives">
           </label>
+          <ol class="selected-files" id="archivesList" aria-label="Selected ZIP archives"></ol>
         </div>
         <div id="folderPanel" hidden>
           <p class="setup-help" id="folderHelp">Open the study folder in File Explorer, click the address bar and copy the full path. Paste one folder per line below.</p>
@@ -49,6 +52,7 @@
         <div class="schema-picker">
           <div class="schema-attachment"><strong id="schemaName">No file attached</strong><small>JSON schema or TXT / Markdown prompt</small></div>
           <label class="schema-action"><span id="schemaAction">Attach file</span><input id="schema" type="file" accept=".json,.txt,.md" aria-label="Choose extraction schema or prompt" title="Choose extraction schema or prompt" aria-describedby="schemaHelp" required></label>
+          <button type="button" class="text-button" id="removeSchema" hidden>Remove</button>
         </div>
       </section>
     </div>
@@ -60,8 +64,8 @@
       </dl>
       <div class="preview-next">
         <h3>Review file pairs next</h3>
-        <p>Creating the manifest copies your inputs and shows the proposed PDF and JSON pairs. Validation starts after you approve the pairs and select Run batch.</p>
-        <button class="primary" id="createBtn">Create manifest</button>
+        <p>Review which output belongs to each study, then choose the pairs to validate.</p>
+        <button class="primary" id="createBtn">Check file pairs</button>
       </div>
     </aside>
   </form>

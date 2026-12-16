@@ -13,7 +13,7 @@ from pydantic import BaseModel, RootModel
 from d2dv.ai.stage import AIArtifact
 from d2dv.engine.artifacts import write_bytes, write_json
 from d2dv.evidence.stage import Evidence
-from d2dv.ingest.batch import BatchRecord, sha256
+from d2dv.ingest.batch import BatchRecord, pairing_root, sha256
 from d2dv.reading.stage import Reading
 from d2dv.rules.node_bridge import format_output
 
@@ -118,7 +118,7 @@ class StudyOutputs:
         ai = AIArtifact.model_validate_json(ctx.artifact.with_name("ai_check.json").read_bytes())
         reading = Reading.model_validate_json(ctx.artifact.with_name("read_pdf.json").read_bytes())
         batch = BatchRecord.model_validate_json((ctx.batch / "batch.json").read_bytes())
-        original = (ctx.batch / "input" / f"OPT{ctx.code[3:]}.json").read_bytes()
+        original = (pairing_root(ctx.batch) / "input" / f"OPT{ctx.code[3:]}.json").read_bytes()
         schema = ctx.batch / batch.schema_copy
         report = build_report(evidence, ai)
         files = report.get("files") or {}

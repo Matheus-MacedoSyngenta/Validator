@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from d2dv.ingest.batch import Approval, ApprovalError, BatchRecord, sha256
+from d2dv.ingest.batch import Approval, ApprovalError, BatchRecord, pairing_root, sha256
 
 MIGRATIONS = Path(__file__).with_name("migrations")
 NANO = Decimal(1_000_000_000)
@@ -56,6 +56,10 @@ def approved_inputs(folder: Path) -> tuple[BatchRecord, list[str]]:
     if (record.batch_id != folder.name or approval.batch_id != folder.name or
             sha256(manifest) != record.manifest_sha256 or approval.manifest_sha256 != record.manifest_sha256):
         raise ApprovalError("Approval does not match this manifest.")
+    if approval.reviewed_manifest_sha256:
+        manifest = pairing_root(folder, approval) / "manifest.csv"
+        if not manifest.is_file() or sha256(manifest) != approval.reviewed_manifest_sha256:
+            raise ApprovalError("Approval does not match the reviewed file pairs.")
     with manifest.open(encoding="utf-8-sig", newline="") as stream:
         codes = [row["code"] for row in csv.DictReader(stream) if row["kind"] == "pair" and
                  row["code"] not in approval.excluded_studies and

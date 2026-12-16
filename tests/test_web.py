@@ -196,6 +196,35 @@ def test_declared_pairs_from_producer(tmp_path: Path) -> None:
         assert web.post(api + "/approve", json={}).json()["approved_studies"] == ["STY0001", "STY0002"]
 
 
+def test_ordered_upload_selection_with_an_invalid_output(tmp_path: Path) -> None:
+    with TestClient(create_app(tmp_path), base_url="http://127.0.0.1") as web:
+        def upload(name: str, data: bytes) -> str:
+            return web.put("/api/uploads", params={"name": name}, content=data).json()["upload"]
+
+        pdf = (KITS / "study_FICTITIOUS_FICTA-001.pdf").read_bytes()
+        studies = [upload(name, pdf + b"\n" * index) for index, name in enumerate(["z.pdf", "b.pdf", "a.pdf"])]
+        outputs = [upload("red.json", b'{"kit":1}'), upload("broken.json", b"{"), upload("blue.json", b'{"kit":3}')]
+        schema = upload("schema.json", (KITS / "sispa_schema.json").read_bytes())
+        body = {"study_uploads": studies, "output_uploads": outputs, "schema_upload": schema}
+        for invalid in ({"output_uploads": [studies[0]]}, {"study_uploads": outputs, "output_uploads": studies},
+                        {"uploads": studies}):
+            assert web.post("/api/batches", json={**body, **invalid}).status_code == 400
+        result = web.post("/api/batches", json=body)
+        assert result.status_code == 201, result.text
+        bid = result.json()["batch_id"]
+        api = "/api/batches/" + bid
+        rows = web.get(api + "/manifest").json()["rows"]
+        assert [(r["original_pdf_name"], r["original_output_name"]) for r in rows if r["code"]] == [
+            ("z.pdf", "red.json"), ("b.pdf", ""), ("a.pdf", "blue.json")]
+        assert any(r["original_name"] == "broken.json" and r["reason"] == "invalid JSON" for r in rows)
+        pair_rows = [r for r in rows if r["kind"] == "pair"]
+        assert all(r["confidence"] == "medium" and r["paired_by"] == "upload order" for r in pair_rows)
+        reused = {r["code"]: pair_rows[0]["output_sha256"] for r in pair_rows}
+        assert web.post(api + "/approve", json={"assignments": reused}).status_code == 409
+        assert web.post(api + "/approve", json={"include_medium": True, "exclude": ["STY0001"]}).is_success
+        assert approved_inputs(tmp_path / bid)[1] == ["STY0003"]
+
+
 def test_local_delivery_sender(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.syspath_prepend(str(ROOT / "scripts"))
     from submit_d2d_batch import submit

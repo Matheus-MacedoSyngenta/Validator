@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import BaseModel
 
 from d2dv.engine.artifacts import write_json
-from d2dv.ingest.batch import BatchRecord
+from d2dv.ingest.batch import BatchRecord, pairing_root
 from d2dv.reading.stage import Reading
 from .checks import Checks, FieldProof, Finding
 from .node_bridge import run_audited
@@ -33,9 +33,10 @@ class RulesArtifact(BaseModel):
 def load_inputs(ctx: "StudyContext") -> tuple[dict[str, Any], dict[str, Any]]:
     reading = Reading.model_validate_json(ctx.artifact.with_name("read_pdf.json").read_bytes())
     batch = BatchRecord.model_validate_json((ctx.batch / "batch.json").read_bytes())
-    with (ctx.batch / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
+    pairs = pairing_root(ctx.batch)
+    with (pairs / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
         row = next(row for row in csv.DictReader(stream) if row["code"] == ctx.code and row["kind"] == "pair")
-    output = ctx.batch / "input" / f"OPT{ctx.code[3:]}.json"
+    output = pairs / "input" / f"OPT{ctx.code[3:]}.json"
     schema = (ctx.batch / batch.schema_copy).read_bytes().decode("utf-8-sig")
     triggers = {p.n: p.triggers[0] for p in reading.pages if p.triggers}
     ocr_status = "not needed" if not triggers else "done"

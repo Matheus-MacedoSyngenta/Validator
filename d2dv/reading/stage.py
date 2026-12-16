@@ -12,7 +12,7 @@ import pymupdf
 from pydantic import BaseModel, ValidationError
 
 from d2dv.engine.artifacts import write_json
-from d2dv.ingest.batch import sha256
+from d2dv.ingest.batch import pairing_root, sha256
 from .ocr import OCRReader, OCRUsage, instructions
 from .pages import Page, extract
 
@@ -74,7 +74,7 @@ class ReadPDF:
 
     async def run(self, ctx: "StudyContext") -> Path:
         pdf = ctx.batch / "input" / f"{ctx.code}.pdf"
-        output = ctx.batch / "input" / f"OPT{ctx.code[3:]}.json"
+        output = pairing_root(ctx.batch) / "input" / f"OPT{ctx.code[3:]}.json"
         pdf_hash = sha256(pdf)
         with pymupdf.open(pdf) as doc:
             pages = extract(doc, json.loads(output.read_bytes()), ctx.settings.ocr)

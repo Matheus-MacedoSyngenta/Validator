@@ -12,8 +12,9 @@ from zipfile import ZipFile
 import pymupdf
 import pytest
 
-from d2dv.ingest.batch import BatchRecord, approve_batch, create_batch, sha256
-from d2dv.ingest.pairing import Evidence, best_assignment, normalize
+from d2dv.ingest.batch import ApprovalError, BatchRecord, approve_batch, create_batch, pairing_root, sha256
+from d2dv.ingest.pairing import Evidence, Hints, best_assignment, candidates, normalize
+from d2dv.engine.store import approved_inputs
 from d2dv.ingest.sources import LocalFolderSource, UploadSource
 
 KITS = Path(__file__).resolve().parent / "kits"
@@ -67,8 +68,8 @@ def test_zip_image_exact_filename_and_medium(tmp_path: Path) -> None:
     with ZipFile(archive, "w") as out:
         out.writestr("../external/a.png", png)
         out.writestr("form.txt", json.dumps({"source_file": "A.PNG"}))
-        out.writestr("x/b.pdf", PDF.read_bytes())
-        out.writestr("y/b-output.json", "{}")
+        out.writestr("x/bravo-study.pdf", PDF.read_bytes())
+        out.writestr("y/bravo-studyy-output.json", "{}")
     batches = tmp_path / "batches"
     folder = create_batch([UploadSource(archive)], SCHEMA, batches=batches)
     pairs = [r for r in manifest(folder) if r["kind"] == "pair"]
@@ -99,6 +100,7 @@ def test_unavailable_converter_and_bad_pdf(tmp_path: Path, monkeypatch: pytest.M
 
 def test_global_assignment() -> None:
     assert normalize("A--b_copy (1)_Output.txt") == "a b"
+    assert normalize("Report 28.PDF_output.json") == normalize("report_28.pdf")
     def edge(weight: int) -> Evidence:
         return Evidence(0, "", "", "", weight)
     edges = [{0: edge(100), 1: edge(99)}, {0: edge(98)}]
@@ -125,3 +127,39 @@ def test_cli_multiple_sources(tmp_path: Path) -> None:
     result = subprocess.run([*args, "approve", folder.name], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 1
     subprocess.run([*args, "approve", folder.name, "--include-medium"], cwd=tmp_path, check=True)
+
+
+def test_unique_names_and_conflicting_evidence() -> None:
+    studies = [(["Report-28.pdf"], ""), (["B.pdf"], "")]
+    empty = Hints(set(), set())
+    edges = candidates(studies, [(["REPORT_28.pdf_output.json"], empty)])
+    assert edges[0][0].method == "exact name" and edges[0][0].confidence == "high"
+    ambiguous = candidates(studies, [(["Report-28.json"], empty), (["Report_28_output.txt"], empty)])
+    assert all(option.confidence == "medium" for option in ambiguous[0].values())
+    conflicting = candidates(studies, [(["report-28.json"], Hints({"b.pdf"}, set()))])
+    assert best_assignment(conflicting) == {1: 0} and conflicting[0][0].confidence == "medium"
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_review_unpaired_output_and_repeat_approval(tmp_path: Path, legacy: bool) -> None:
+    source = tmp_path / "extraction.txt"
+    source.write_bytes(b'{"kit":2}')
+    folder = create_batch([UploadSource([PDF, source])], SCHEMA, batches=tmp_path/"batches")
+    initial = (folder / "manifest.csv").read_bytes()
+    output_digest = sha256(source)
+    if legacy:
+        (folder / "input/files" / (output_digest+".json")).rename(folder / "input/files/000002.txt")
+    args = dict(batches=folder.parent, assignments={"STY0001": output_digest})
+    with pytest.raises(ApprovalError):
+        approve_batch(folder.name, batches=folder.parent, assignments={"STY0001": "unknown"})
+    approval = approve_batch(folder.name, **args)
+    assert approved_inputs(folder)[1] == ["STY0001"]
+    assert approve_batch(folder.name, **args) == approval
+    reviewed = pairing_root(folder)
+    assert (reviewed/"input/OPT0001.json").read_bytes() == source.read_bytes()
+    pair, = [r for r in manifest(reviewed) if r["kind"] == "pair"]
+    assert pair["paired_by"] == "manual selection" and pair["original_output_name"] == source.name
+    assert (folder/"manifest.csv").read_bytes() == initial
+    (reviewed/"manifest.csv").write_bytes(b"modified kit manifest")
+    with pytest.raises(ApprovalError, match="reviewed file pairs"):
+        approved_inputs(folder)

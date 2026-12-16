@@ -31,6 +31,8 @@ def run_browser_kit(root: Path) -> str:
     with ZipFile(root / "study-kit.zip", "w") as archive:
         archive.write(inputs / "fixture.pdf", "studies/fixture.pdf")
         archive.write(inputs / "fixture_output.json", "outputs/fixture_output.json")
+    (root / "another.pdf").write_bytes((inputs / "fixture.pdf").read_bytes() + b"\n")
+    (root / "other.json").write_text('{"kit": 2}', encoding="utf-8")
     config = ROOT / "config/settings.yaml"
     app = create_app(root / "batches", config)
     with TemporaryDirectory(ignore_cleanup_errors=True) as profile, socket.socket() as sock, respx.mock(assert_all_mocked=True) as router:

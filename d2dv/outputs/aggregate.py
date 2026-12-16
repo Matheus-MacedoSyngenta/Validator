@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from d2dv.ai.selection import resource
+from d2dv.ingest.batch import pairing_root
 
 OUTCOMES = ("correct", "defect", "review", "not_extracted", "not_applicable")
 SECTIONS = ("confirmed_defects", "human_review_queue", "confirmed_correct_fields", "not_applicable_fields")
@@ -110,7 +111,7 @@ def compare(old: Path, new: Path) -> Row:
             if db.execute("SELECT state FROM batches").fetchone()[0] != "completed":
                 raise ValueError("Compare requires two completed batches")
             completed = {r[0] for r in db.execute("SELECT code FROM studies WHERE state='completed'")}
-        with (batch / "manifest.csv").open(encoding="utf-8-sig", newline="") as source:
+        with (pairing_root(batch) / "manifest.csv").open(encoding="utf-8-sig", newline="") as source:
             return {m["pdf_sha256"]: m["code"] for m in csv.DictReader(source)
                     if m["kind"] == "pair" and m["code"] in completed}
 

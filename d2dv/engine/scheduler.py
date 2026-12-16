@@ -16,7 +16,7 @@ from d2dv.ai.stage import AIStage
 from d2dv.ai.selection import sample_batch
 from d2dv.config.settings import Settings
 from d2dv.reading.stage import PageSlots
-from d2dv.ingest.batch import ApprovalError, sha256
+from d2dv.ingest.batch import ApprovalError, pairing_root, sha256
 from d2dv.portkey.client import ChatResult, PortkeyClient
 from d2dv.portkey.limiter import ConcurrencyLimiter
 
@@ -154,6 +154,7 @@ async def _execute(folder: Path, schema_copy: str, store: Store, settings: Setti
         config_hash = fingerprint(settings.models.model_dump(), settings.ocr.model_dump(),
                                   settings.sample.model_dump(), settings.decision.model_dump())
         queue = iter(codes)
+        output_folder = pairing_root(folder) / "input"
 
         async def worker() -> None:
             for code in queue:
@@ -161,7 +162,7 @@ async def _execute(folder: Path, schema_copy: str, store: Store, settings: Setti
                     return
                 try:
                     pdf = folder / "input" / f"{code}.pdf"
-                    output = folder / "input" / f"OPT{code[3:]}.json"
+                    output = output_folder / f"OPT{code[3:]}.json"
                     pdf_hash, output_hash = await asyncio.gather(asyncio.to_thread(sha256, pdf),
                                                                  asyncio.to_thread(sha256, output))
                     inputs = fingerprint(pdf_hash, output_hash, schema_hash, config_hash)

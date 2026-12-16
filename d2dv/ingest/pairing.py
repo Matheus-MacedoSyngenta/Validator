@@ -19,8 +19,10 @@ def words(value: str) -> str:
 
 def normalize(name: str) -> str:
     stem = PurePosixPath(name).stem
-    stem = re.sub(r"\(\d+\)", " ", stem)
-    return " ".join(token for token in words(stem).split() if token not in {"output", "copy"})
+    stem = re.sub(r"\(\d+\)(?=[\s_.-]*(?:(?:copy|output)[\s_.-]*)*$)", " ", stem, flags=re.I)
+    # Doc2Data exports sometimes retain the original study extension before the output suffix.
+    stem = re.sub(r"\.(pdf|docx?|tiff?|jpe?g|png)(?=[\s_.-]*(?:output[\s_.-]*)?$)", "", stem, flags=re.I)
+    return " ".join(token for token in words(stem).split() if token not in {"output", "copy"}) or words(PurePosixPath(name).stem)
 
 
 @dataclass
@@ -31,8 +33,8 @@ class Hints:
 
 def collect_hints(data: Any, keys: PairingKeys) -> Hints:
     hints = Hints(set(), set())
-    filenames = {words(key) for key in keys.filenames}
-    identifiers = {words(key) for key in keys.identifiers}
+    filenames = {words(key).replace(" ", "") for key in keys.filenames}
+    identifiers = {words(key).replace(" ", "") for key in keys.identifiers}
     pending = [data]
     while pending:
         item = pending.pop()
@@ -43,7 +45,7 @@ def collect_hints(data: Any, keys: PairingKeys) -> Hints:
                 if isinstance(value, (dict, list)):
                     pending.append(value)
                 elif isinstance(value, (str, int)) and not isinstance(value, bool):
-                    norm_key = words(key)
+                    norm_key = words(key).replace(" ", "")
                     text = str(value).strip()
                     if norm_key in filenames and text:
                         hints.filenames.add(PurePosixPath(text.replace("\\", "/")).name.casefold())
@@ -69,6 +71,7 @@ def candidates(studies: list[tuple[list[str], str]], outputs: list[tuple[list[st
     by_filename: dict[str, set[int]] = defaultdict(set)
     by_word: dict[str, set[int]] = defaultdict(set)
     pages = []
+    normalized_studies: dict[str, set[int]] = defaultdict(set)
     for study, (names, text) in enumerate(studies):
         pages.append(" " + words(text) + " ")
         for token in set(pages[-1].split()):
@@ -78,12 +81,17 @@ def candidates(studies: list[tuple[list[str], str]], outputs: list[tuple[list[st
             if normalized := normalize(name):
                 aliases.append(normalized)
                 owners.append(study)
+                normalized_studies[normalized].add(study)
 
-    # Lexicographic priority across the whole batch: source filename, high, medium, name score.
+    normalized_outputs = [{n for name in names if (n := normalize(name))} for names, _ in outputs]
+    name_counts: dict[str, int] = defaultdict(int)
+    for names in normalized_outputs:
+        for name in names:
+            name_counts[name] += 1
     base = (len(studies) + 1) * 1001
     for output, (names, hints) in enumerate(outputs):
         scores: dict[int, float] = {}
-        output_names = [normalize(name) for name in names if normalize(name)]
+        output_names = normalized_outputs[output]
         for name in output_names:
             for _, score, index in process.extract_iter(name, aliases, scorer=fuzz.ratio, score_cutoff=90):
                 study = owners[index]
@@ -99,9 +107,12 @@ def candidates(studies: list[tuple[list[str], str]], outputs: list[tuple[list[st
                 score = max((fuzz.ratio(name, normalize(alias)) for name in output_names
                              for alias in studies[study][0]), default=0)
             if study in exact:
-                content, method, confidence, rank = "source filename", "source filename", "high", base ** 3
-            elif study in confirmed and score >= 90:
-                content, method, confidence, rank = "confirmed", "name and content", "high", base ** 2
+                content, method, confidence, rank = "source filename", "source filename", "high", base ** 4
+            elif study in confirmed and score >= 90 and not exact:
+                content, method, confidence, rank = "confirmed", "name and content", "high", base ** 3
+            elif (score == 100 and not hints.filenames and not confirmed and
+                  any(name_counts[n] == 1 and normalized_studies[n] == {study} for n in output_names)):
+                content, method, confidence, rank = "unconfirmed", "exact name", "high", base ** 2
             elif study in confirmed:
                 content, method, confidence, rank = "confirmed", "content", "medium", base
             else:

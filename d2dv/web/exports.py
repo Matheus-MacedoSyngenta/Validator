@@ -10,7 +10,7 @@ from pathlib import Path
 from pydantic import RootModel
 
 from d2dv.engine.artifacts import staged_file, write_json
-from d2dv.ingest.batch import sha256
+from d2dv.ingest.batch import pairing_root, sha256
 from d2dv.outputs.aggregate import Bucket, catalogue
 from d2dv.outputs.batch import BatchFiles, collect, entries
 from d2dv.outputs.reviews import snapshot
@@ -21,7 +21,7 @@ def refresh_excel(folder: Path, db: sqlite3.Connection) -> None:
     summary = json.loads((folder / "reports/batch_summary.json").read_bytes())
     run = summary["run_info"]
     marks, rates = snapshot(folder, db)
-    with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
+    with (pairing_root(folder) / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
         manifest = list(csv.DictReader(stream))
     name = f"exports/BATCH_{folder.name}.xlsx"
     with staged_file(folder / name) as staged, closing(sqlite3.connect("")) as spool:

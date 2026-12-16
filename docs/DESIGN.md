@@ -70,13 +70,14 @@ Runs as a Python application with a local web page for the pilot (on a laptop), 
 Identified by file content (SHA-256), not by name. Duplicates are listed and only one copy is used.
 
 ### 4.4 Pairing and codes
-- Each pair gets a code with the same number on both sides: `STY0001` (study PDF) and `OPT0001` (D2D output). Four digits, zero-padded, ordered by study name.
+- Each pair gets a code with the same number on both sides, such as `STY0001` and `OPT0001`. Direct uploads retain study selection order. ZIP and folder imports use study name order.
 - Pairing:
   1. **Name match**: normalized names (lowercase, no extension, no "_output", "(1)", "copy", extra spaces or underscores), then fuzzy similarity.
   2. **Content confirmation**: the study title or report number from the JSON is looked for in the first pages of the PDF. If the D2D JSON stores the source PDF file name, that is the strongest key.
-  3. **Confidence**: high (name and content agree), medium (one of them), none (no pair).
+  3. A unique exact normalized filename is strong evidence when the output contains no conflicting source reference. Duplicate names, fuzzy names alone and content alone require review. The number of files alone does not establish a match.
+  4. For direct uploads, the first output is proposed for the first study, and so on. File pairs shows the reason for each proposal. Reviewers can move outputs between rows before approval, including previously unmatched files.
 - **Manifest** (`manifest.csv` + sheet in the batch Excel): code, original PDF name, original output name, SHA-256 of each, paired by, confidence, status.
-- **Approval gate**: only high-confidence pairs run by default. Medium and unpaired go to "check before running". A person approves the manifest, and only then does the batch start.
+- **Approval gate.** Strong matches are preselected. Each complete pair can be included individually. Approving records the final one-to-one assignments and selection. The operator then starts the batch. The engine queues the approved studies in code order and can process them concurrently.
 
 ### 4.5 Schema
 One schema (or prompt) per batch. Its file name and SHA-256 are stored in every study report.

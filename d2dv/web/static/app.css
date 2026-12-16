@@ -106,3 +106,32 @@ dialog .grid { margin: 12px 0; }
 
 .source-label { display:block; margin:16px 0 6px; }
 #sourceMethod { width:100%; padding:10px; }
+.upload-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.upload-columns .drop { text-align:center; }
+.selected-files { margin:0; padding-left:1.7rem; max-height:17rem; overflow:auto; }
+.selected-files li { margin:.4rem 0; padding:.3rem 0; border-bottom:1px solid var(--line); }
+.selected-files li div { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.selected-files li span, .pairs-table td { overflow-wrap:anywhere; }
+.text-button { background:transparent; border:0; color:var(--accent); padding:.3rem; font-size:.85rem; text-decoration:underline; }
+.pairs-sheet { border:1px solid var(--line); border-radius:3px; }
+.pairs-table { width:100%; table-layout:fixed; }
+.pairs-table th:first-child { width:5rem; }
+.pairs-table th:last-child { width:19%; }
+.pairs-table td { vertical-align:middle; }
+.pairs-table .study-file small, .match-basis small { display:block; }
+.output-file { display:flex; align-items:center; gap:.5rem; padding:.45rem; border:1px solid var(--line); border-radius:3px; cursor:grab; }
+.output-file:active { cursor:grabbing; }
+.grip { color:#60736e; }
+.move-controls { margin-left:auto; display:flex; gap:3px; }
+.move-controls button { min-width:28px; min-height:30px; padding:2px 5px; }
+.drop-target .output-slot { background:#dceee8; }
+.empty-output { color:#566965; }
+@media(max-width:700px) {
+  .upload-columns { grid-template-columns:1fr; }
+  .pairs-table { min-width:0; }
+  .pairs-table thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .pairs-table, .pairs-table tbody { display:block; }
+  .pairs-table tr { display:grid; grid-template-columns:2.2rem minmax(0,1fr); padding:.65rem 0; border-bottom:1px solid var(--line); }
+  .pairs-table td { grid-column:2; border:0; padding:.25rem; }
+  .pairs-table td:first-child { grid-column:1; grid-row:1 / span 3; }
+}

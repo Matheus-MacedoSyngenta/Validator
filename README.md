@@ -35,7 +35,7 @@ For a temporary test from another device, forward one private port with VS Code 
 
 From the project directory, start the pilot with `d2dv serve` (PowerShell: `.\.venv\Scripts\d2dv.exe serve`). It opens http://127.0.0.1:8000 in your browser. Use `--port` to change the port and `--batches` to select a batch directory. Ctrl+C stops the local server.
 
-Open **New batch**, upload the schema and study files (or enter folder paths), then approve the pairs in **Manifest**. Open **Batch** to run and track the job. **Summary** shows group and field results. **Detailed** provides study reports, downloads, and assessments. Progress refreshes every five seconds.
+In **New batch**, add study reports and D2D outputs to their separate lists in corresponding order and attach one schema for the batch. You can add more files or remove individual selections. Open **Check file pairs**, drag outputs into position or use the arrow buttons, and tick **Include** on each row to validate. A unique matching filename can preselect a pair. ZIP and folder imports also propose pairs using filenames and study identifiers. Choose **Approve selected pairs**, then **Run batch**. **Summary** shows group and field results. **Detailed** provides study reports, downloads, and assessments. Progress refreshes every five seconds.
 
 For a SharePoint batch, download the folder containing the study reports and D2D outputs. Choose **ZIP archives** in **Study sources**, drop the downloaded ZIP and attach the extraction schema.
 
@@ -84,7 +84,7 @@ Start in **Summary** for counts of PASS, REVIEW, FAIL and studies that could not
 
 In **Detailed**, open a study, then select a defect or review field. Check its cited page, the quote and both values before recording an assessment. Use **Needs specialist** for unresolved assessments. The scientific result and the dated review history can be inspected independently. For an offline copy, download the Excel workbook or the study report. The organized D2D JSON preserves the original values.
 
-Batch files are under `batches/<id>/`. The approved pairs are in `manifest.csv`, study and batch JSON files are in `reports/`, and the workbook is in `exports/`. `work/STYxxxx/` contains the intermediate readings, rule findings, model verdicts and evidence checks.
+Batch files are under `batches/<id>/`. The initial proposals are in `manifest.csv`. When a reviewer changes an assignment, `approval.json` identifies the final `pairings/<reviewed_manifest_sha256>/manifest.csv` and its output copies. File pairs and the Excel Manifest sheet show the approved version. Study and batch JSON files are in `reports/`, the workbook is in `exports/`, and `work/STYxxxx/` contains each study's intermediate artifacts.
 
 ### First manual check with one fictitious study
 
@@ -99,7 +99,7 @@ Write-Output $kitInput
 .\.venv\Scripts\d2dv.exe serve
 ```
 
-In **New batch**, select folder input, paste the printed path, and select `tests/kits/sispa_schema.json` as the schema. Confirm the single STY0001/OPT0001 pair in **Manifest**. If the match is medium confidence, select **Include medium confidence** after inspecting the filenames. At this point you can stop and inspect the manifest. Choosing **Run batch** executes the configured Portkey models. Then inspect **Summary**, open the study in **Detailed**, save and undo one review, and download the Excel file.
+In **New batch**, select folder input, paste the printed path, and select `tests/kits/sispa_schema.json` as the schema. On **Check file pairs**, inspect the STY0001 row, tick **Include** and approve the pair. Choosing **Run batch** executes the configured Portkey models. Then inspect **Summary**, open the study in **Detailed**, save and undo one review, and download the Excel file.
 
 ## Compare with n8n and score a gold set
 

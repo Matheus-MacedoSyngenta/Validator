@@ -15,7 +15,7 @@ from pydantic import BaseModel, RootModel, TypeAdapter
 
 from d2dv.ai.selection import digest, resource
 from d2dv.engine.artifacts import staged_file, write_json
-from d2dv.ingest.batch import BatchRecord, sha256
+from d2dv.ingest.batch import BatchRecord, pairing_root, sha256
 from .aggregate import Bucket, Row, canonical, catalogue, example, report_rows, review_priorities
 from .narrative import narrate
 from .workbook import workbook
@@ -122,7 +122,7 @@ class BatchOutputs:
             return await self.build(ctx, engine, spool)
 
     async def build(self, ctx: "StudyContext", engine: sqlite3.Connection, spool: sqlite3.Connection) -> Path:
-        with (ctx.batch / "manifest.csv").open(encoding="utf-8-sig", newline="") as source:
+        with (pairing_root(ctx.batch) / "manifest.csv").open(encoding="utf-8-sig", newline="") as source:
             manifest = list(csv.DictReader(source))
         states = {code: (state, error) for code, state, error in engine.execute(
             "SELECT code,state,error_message FROM studies")}

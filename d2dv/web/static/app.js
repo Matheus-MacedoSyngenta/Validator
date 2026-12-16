@@ -7,10 +7,9 @@ const amount = x => x == null ? "—" : String(x);
 const showValue = x => x == null ? "—" : typeof x === "object" ? JSON.stringify(x) : String(x);
 const short = id => id.slice(0,8);
 const date = n => new Date(n*1000).toLocaleString("en-GB");
-let bid = localStorage.getItem("batch") || "", page = "new", sub = "summary", mode = "upload";
+let bid = localStorage.getItem("batch") || "", page = "new", sub = "summary";
 let reviewFilter = "all";
 let generation = 0, selectedStudy = "", detail, summary, marks, reviewRows = [], selectedRow, historyData;
-let excluded = new Set(), manifestData, medium = false, manifestApproved = false;
 const cursors = {}, redraw = {};
 function notice(msg="") { $("notice").textContent = msg; $("notice").hidden = !msg; }
 async function api(path, options={}) {
@@ -38,66 +37,9 @@ function paginate(key,rows,size,layout) {
 function card(title,body) {return '<article><div class="line"><h2>'+esc(title)+'</h2></div>'+body+"</article>";}
 function metrics(items) {return '<div class="metrics">'+items.map(([k,v])=>'<div class="metric"><small>'+esc(k)+'</small><strong class="value">'+esc(v)+'</strong></div>').join("")+"</div>";}
 const link = (url,text) => '<a href="'+esc(url)+'">'+esc(text)+'</a>';
-function folderPaths() {
-  return $("folders").value.split(/\r?\n/).map(line=>line.trim().replace(/^"(.*)"$/, "$1")).filter(Boolean);
-}
-const methods = {
-  upload: {input:"files"}, zip: {input:"archives"}, folder: {input:"folders"},
-  network: {input:"folders", help:"Paste a shared folder path beginning with two backslashes. The Windows account running the validator needs read access."}
-};
-function selectedUploads() {
-  return Array.from($(mode === "zip" ? "archives" : "files").files);
-}
-function updatePreview() {
-  const folders = methods[mode].input === "folders";
-  const sources = folders ? folderPaths() : selectedUploads().map(file=>file.name);
-  $("sourceLabel").textContent = $("sourceMethod").selectedOptions[0].textContent;
-  const preview = $("sourcePreview");
-  preview.replaceChildren();
-  if (!sources.length) {
-    preview.textContent = folders ? "No folders entered" : "No files selected";
-  } else {
-    for (const name of sources.slice(0,3)) {
-      const line = document.createElement("span");
-      line.textContent = folders ? name.split(/[\\/]/).filter(Boolean).pop() || name : name;
-      line.title = name;
-      preview.append(line);
-    }
-    if (sources.length>3) preview.append("+"+(sources.length-3)+" more");
-  }
-  const schema = $("schema").files[0];
-  $("schemaPreview").textContent = schema?.name || "No schema selected";
-  $("schemaName").textContent = schema?.name || "No file attached";
-  $("schemaAction").textContent = schema ? "Replace file" : "Attach file";
-}
-function sourceMode(v) {
-  if (mode !== v) $(methods[mode].input).value = "";
-  mode=v;
-  const {input, help} = methods[v];
-  for(const [field,panel] of Object.entries({files:"uploadPanel", archives:"zipPanel", folders:"folderPanel"})) {
-    $(field).setCustomValidity("");
-    $(field).required = field === input;
-    $(panel).hidden = field !== input;
-  }
-  $("sourceInstructions").textContent=help || "";
-  $("sourceInstructions").hidden=!help;
-  $("folderHelp").hidden=v==="network";
-  $("folders").placeholder=v==="network" ? String.raw`\\server\share\Studies` : String.raw`C:\Studies\January`;
-  updatePreview();
-}
-$("sourceMethod").onchange=e=>sourceMode(e.target.value);
-$("files").onchange=$("archives").onchange=$("schema").onchange=$("folders").oninput=updatePreview;
-sourceMode("upload");
-api("/api/workspace").then(workspace=>{
-  $("storageNotice").hidden = !workspace.temporary_storage;
-  $("workspaceName").textContent = workspace.server_folders ? "Local workspace" : "Remote test workspace";
-  if (workspace.server_folders) {
-    $("sourceMethod").add(new Option("Local or synced folders", "folder"));
-    $("sourceMethod").add(new Option("Network share (UNC)", "network"));
-  }
-}).catch(reportError);
+setupIntake();
 const missingInput = {
-  files: "Choose study files.", archives: "Choose a ZIP archive.", folders: "Enter a folder path.",
+  folders: "Enter a folder path.",
   schema: "Choose the extraction schema or prompt.", reviewer: "Enter your reviewer name."
 };
 document.addEventListener("invalid", event=>{
@@ -109,25 +51,6 @@ for(const eventName of ["input","change"]) {
     if(Object.hasOwn(missingInput,event.target.id)) event.target.setCustomValidity("");
   });
 }
-async function upload(file) {
-  return (await api("/api/uploads?name="+encodeURIComponent(file.name),{method:"PUT",body:file})).upload;
-}
-$("create").onsubmit=async e=>{
-  e.preventDefault(); notice(); const btn=$("createBtn");
-  try {
-    const input=methods[mode].input;
-    const folders=input==="folders" ? folderPaths() : [];
-    const files=["files","archives"].includes(input) ? selectedUploads() : [];
-    if (!(folders.length || files.length)) throw Error("Add at least one study source.");
-    if(mode==="network" && folders.some(path=>!/^\\\\[^\\/]+\\[^\\/]+/.test(path))) throw Error("Enter a UNC path including the server and share.");
-    if(mode==="zip" && files.some(file=>!file.name.toLowerCase().endsWith(".zip"))) throw Error("Choose a .zip file for ZIP archive import.");
-    btn.disabled=true; btn.textContent="Preparing manifest...";
-    const uploads=[];
-    for(const f of files) uploads.push(await upload(f));
-    const result=await send("/api/batches",{uploads,folders,schema_upload:await upload($("schema").files[0])});
-    $("create").reset(); sourceMode($("sourceMethod").value); go("manifest",result.batch_id);
-  } catch(e){reportError(e);} finally {btn.disabled=false;btn.textContent="Create manifest";}
-};
 async function route() {
   const ticket=++generation, [tab,id,view]=location.hash.slice(1).split("/");
   page=["new","manifest","batches","batch"].includes(tab)?tab:"new";
@@ -142,30 +65,10 @@ async function route() {
     if(page==="batches") return await listBatches(ticket);
     if(page==="manifest") {
       const d=await api(base()+"/manifest");if(ticket!==generation)return;
-      manifestData=d;manifestApproved=!!d.approval;medium=d.approval?.include_medium||false;excluded=new Set(d.approval?.excluded_studies||[]);
-      return renderManifest();
+      return showFilePairs(d);
     }
     await batchView(ticket);
   } catch(e){if(ticket===generation){$(page).innerHTML="";reportError(e);}}
-}
-function renderManifest(){
-  const rows=manifestData.rows, approved=manifestData.approval;
-  const eligible=r=>r.kind==="pair" && (r.status==="ready" || medium && r.confidence==="medium");
-  const count=rows.filter(r=>eligible(r)&&!excluded.has(r.code)).length;
-  const body=table("manifest",["Include","Study PDF and extracted file","Match","Status"],rows,r=>{
-    const selection=r.kind==="pair" ? '<input type="checkbox" aria-label="Include '+esc(r.code)+'" data-pair="'+esc(r.code)+'" '+(eligible(r)&&!excluded.has(r.code)?"checked ":"")+(approved||!eligible(r)?"disabled":"")+'>' : "\u2014";
-    const files=r.kind==="pair" ? '<small>'+esc(r.code)+' / '+esc(r.output_code)+'</small><dl class="file-pair"><dt>Study PDF</dt><dd>'+esc(r.original_pdf_name)+'</dd><dt>D2D file</dt><dd>'+esc(r.original_output_name)+'</dd></dl>' : esc(r.original_name||r.original_pdf_name||r.original_output_name);
-    return [selection,files,r.confidence?tag(r.confidence):"\u2014",esc(r.reason||r.status)];
-  });
-  $("manifest").innerHTML='<h1>Check file pairs</h1><p class="sub">Confirm that each extraction belongs to the study PDF beside it.</p><article><div class="line"><h2>Manifest</h2><label><input id="medium" type="checkbox" '+(medium?"checked ":"")+(approved?"disabled":"")+'> Include medium-confidence pairs</label></div>'+body+'</article><div class="actions"><strong>'+count+' selected</strong>'+
-    (approved?'<button class="primary" id="openBatch">Open batch</button>':'<button class="primary" id="approve" '+(!count?"disabled":"")+'>Approve selected pairs</button>')+'</div>';
-  $("medium").onchange=e=>{medium=e.target.checked;renderManifest();};
-  if($("openBatch"))$("openBatch").onclick=()=>go("batch",bid,"summary");
-  if($("approve"))$("approve").onclick=async e=>{e.target.disabled=true;try{
-    await send(base()+"/approve",{include_medium:medium,exclude:rows.filter(r=>eligible(r)&&excluded.has(r.code)).map(r=>r.code)});
-    go("batch",bid,"summary");
-  }catch(err){reportError(err);renderManifest();}};
-  redraw.manifest=renderManifest;
 }
 async function listBatches(ticket){
   const batches=await api("/api/batches"); if(ticket!==generation)return;
@@ -307,7 +210,6 @@ async function openReview(i){
   $("role").onchange=()=>{if(confirmBtn)confirmBtn.disabled=$("role").value!=="specialist";};
   $("role").onchange();if(!$("review").open)$("review").showModal();
 }
-document.addEventListener("change",e=>{if(e.target.dataset.pair){if(e.target.checked)excluded.delete(e.target.dataset.pair);else excluded.add(e.target.dataset.pair);renderManifest();}});
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   try{

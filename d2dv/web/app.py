@@ -25,7 +25,7 @@ from d2dv.config.settings import load_settings
 from d2dv.engine.scheduler import run_batch
 from d2dv.engine.stages import STAGES
 from d2dv.engine.store import Store, approved_inputs, batch_path, runner_lock
-from d2dv.ingest.batch import Approval, ApprovalError, approve_batch, create_batch, source_for
+from d2dv.ingest.batch import OUTPUTS, STUDIES, Approval, ApprovalError, approve_batch, create_batch, pairing_root, source_for
 from d2dv.ingest.sharepoint import Graph, Library, SharePointError, SharePointSource
 from d2dv.ingest.sources import SourceReadError
 from d2dv.outputs.reviews import Mark, record_mark, snapshot
@@ -41,6 +41,8 @@ class DeclaredPair(BaseModel):
 
 
 class Sources(BaseModel):
+    study_uploads: list[str] = Field(default_factory=list)
+    output_uploads: list[str] = Field(default_factory=list)
     sharepoint_links: list[str] = Field(default_factory=list)
     pairs: list[DeclaredPair] = Field(default_factory=list)
     uploads: list[str] = Field(default_factory=list)
@@ -50,6 +52,7 @@ class Sources(BaseModel):
 
 
 class Selection(BaseModel):
+    assignments: dict[str, str] | None = None
     include_medium: bool = False
     exclude: list[str] = Field(default_factory=list)
 
@@ -213,22 +216,33 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
     async def create(body: Sources) -> dict:
         if preview_origin is not None and (body.folders or body.schema_path is not None or body.sharepoint_links):
             raise HTTPException(400, "Upload the batch files and schema from your device for the remote pilot.")
-        if body.pairs and (body.uploads or body.folders or body.sharepoint_links):
-            raise HTTPException(400, "Submit declared pairs separately from other sources.")
-        if bool(body.schema_path) == bool(body.schema_upload) or not (body.folders or body.uploads or body.pairs or body.sharepoint_links):
+        ordered = body.study_uploads + body.output_uploads
+        automatic = body.uploads or body.folders or body.sharepoint_links
+        if (ordered and body.pairs) or (automatic and (ordered or body.pairs)):
+            raise HTTPException(400, "Submit ordered or declared pairs separately from other sources.")
+        if ordered and not (body.study_uploads and body.output_uploads):
+            raise HTTPException(400, "Choose at least one study and one output.")
+        if bool(body.schema_path) == bool(body.schema_upload) or not (ordered or body.pairs or automatic):
             raise HTTPException(400, "Select a schema and at least one source.")
-        files = [token for pair in body.pairs for token in (pair.study, pair.output)] or body.uploads
+        files = ordered or [token for pair in body.pairs for token in (pair.study, pair.output)] or body.uploads
         tokens = set(files + ([body.schema_upload] if body.schema_upload else []))
-        if body.pairs and (len(set(files)) != len(files) or body.schema_upload in files):
+        if (ordered or body.pairs) and (len(set(files)) != len(files) or body.schema_upload in files):
             raise HTTPException(400, "Use distinct uploads for each study, output and schema.")
         if not tokens <= uploaded.keys():
             raise HTTPException(400, "Upload expired or in use. Select the files again.")
+        if (any(uploaded[t].suffix.lower() not in STUDIES for t in body.study_uploads) or
+                any(uploaded[t].suffix.lower() not in OUTPUTS for t in body.output_uploads)):
+            raise HTTPException(400, "Choose a study report in Studies and a JSON or TXT extraction in Outputs.")
         # Reserve all uploads before the worker yields control to concurrent submissions.
         reserved = {token: uploaded.pop(token) for token in tokens}
         try:
             paths = [reserved[t] for t in files] + [Path(f) for f in body.folders]
             schema = reserved[body.schema_upload] if body.schema_upload else Path(body.schema_path)
             declared = {str(reserved[p.study].resolve()): str(reserved[p.output].resolve()) for p in body.pairs} or None
+            study_paths = [str(reserved[t].resolve()) for t in body.study_uploads]
+            output_paths = [str(reserved[t].resolve()) for t in body.output_uploads]
+            upload_order: dict[str, str | None] = dict.fromkeys(study_paths)
+            upload_order.update(zip(study_paths, output_paths))
             sources = [source_for(p, root) for p in paths]
             if body.sharepoint_links:
                 library = Library.configured()
@@ -236,7 +250,7 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
                     raise SharePointError("Configure a SharePoint library before importing links.")
                 sources.append(SharePointSource(library, body.sharepoint_links))
             folder = await asyncio.to_thread(create_batch, sources, schema, batches=root,
-                                             keys=load_settings(config).pairing, declared=declared)
+                                             keys=load_settings(config).pairing, declared=declared, upload_order=upload_order or None)
         except SourceReadError as exc:
             uploaded.update(reserved)
             raise HTTPException(400, str(exc)) from None
@@ -262,15 +276,16 @@ def create_app(root: Path = Path("batches"), config: Path | None = None, open_ur
     @app.get("/api/batches/{bid}/manifest")
     def manifest(bid: str) -> dict:
         folder = folder_for(bid)
-        with (folder / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
-            rows = list(csv.DictReader(stream))
         path = folder / "approval.json"
-        return {"rows": rows, "approval": Approval.model_validate_json(path.read_bytes()) if path.exists() else None}
+        approval = Approval.model_validate_json(path.read_bytes()) if path.exists() else None
+        source = pairing_root(folder, approval) if approval else folder
+        with (source / "manifest.csv").open(encoding="utf-8-sig", newline="") as stream:
+            return {"rows": list(csv.DictReader(stream)), "approval": approval}
 
     @app.post("/api/batches/{bid}/approve")
     def approve(bid: str, body: Selection) -> Approval:
         folder_for(bid)
-        return approve_batch(bid, body.include_medium, batches=root, exclude=tuple(body.exclude))
+        return approve_batch(bid, body.include_medium, batches=root, exclude=tuple(body.exclude), assignments=body.assignments)
 
     @app.post("/api/batches/{bid}/commands", status_code=202)
     async def command(bid: str, body: Command) -> dict:
